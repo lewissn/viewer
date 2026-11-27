@@ -13,7 +13,8 @@
  * { name, min: [x,y,z], max: [x,y,z] } objects (e.g. one cabinet cut out of a
  * whole-project export). A "<model>.locations.json" beside a model holds its
  * fitting locations (mesh name → { part, face, label }, as saved for a cabinet
- * split with a 3D DXF) and is passed to the guide like the app does.
+ * split with a 3D DXF) and is passed to the guide like the app does, and a
+ * "<model>.fittings.json" its fittings list ([{ partId, qty }]).
  *
  * Flags:
  *   --lib <dir>   load the controller and classifier from another copy of
@@ -24,6 +25,9 @@
  *                 the counter top before the top, alone or inside another
  *                 step) and check the validator flags it and the repair puts
  *                 it right
+ *   --fittings    also list each step's fittings (what, on which panel and
+ *                 face) as the step card shows them
+ *                 and the notes on when to fit hardware the model doesn't draw
  *   --parts       also list each step's panels (label, quantity, size) as
  *                 the customer wizard shows them
  *   --debug       show the guide's own ?debug log while it builds each guide
@@ -32,6 +36,9 @@
  */
 
 import { existsSync, readFileSync } from "fs";
+// @ts-expect-error three ships no type declarations here; the harness only
+// builds plain meshes and groups with it
+import * as THREE from "three";
 import { basename, resolve } from "path";
 import {
   repairStepOrder,
@@ -113,46 +120,42 @@ function read3ds(path: string): RawObject[] {
 const Z_UP_TO_Y_UP = [1, 0, 0, 0, 0, 0, -1, 0, 0, 1, 0, 0, 0, 0, 0, 1];
 const toWorld = (v: { x: number; y: number; z: number }) => ({ x: v.x, y: v.z, z: -v.y });
 
-function fakeMesh(o: RawObject) {
+/**
+ * A real three.js mesh (a box of the object's bounds) under the Z-up to Y-up
+ * root, so the guide can build on it as it does in the viewer: the cam pins
+ * it draws are real geometry, and the step check sees them, as in the app.
+ */
+function fakeMesh(o: RawObject, root: { add(mesh: unknown): void }) {
   const corner = (i: number) => ({
     x: i & 1 ? o.max[0] : o.min[0],
     y: i & 2 ? o.max[1] : o.min[1],
     z: i & 4 ? o.max[2] : o.min[2],
   });
-  const mesh = {
-    isMesh: true,
-    visible: true,
-    position: { x: 0, y: 0, z: 0 },
-    scale: { x: 1, y: 1, z: 1 },
-    parent: { matrixWorld: { elements: Z_UP_TO_Y_UP } },
-    userData: {
-      originalMeshInstance: {
-        node: { GetName: () => "" },
-        GetMesh: () => ({
-          GetName: () => o.name,
-          VertexCount: () => 8,
-          GetVertex: corner,
-        }),
-      },
-    },
-    geometry: {
-      computeBoundingBox() {},
-      boundingBox: {
-        min: { x: o.min[0], y: o.min[1], z: o.min[2] },
-        max: { x: o.max[0], y: o.max[1], z: o.max[2] },
-      },
-    },
-    updateMatrixWorld() {},
-    get matrixWorld() {
-      const t = toWorld(mesh.position);
-      return { elements: [...Z_UP_TO_Y_UP.slice(0, 12), t.x, t.y, t.z, 1] };
+  const geometry = new THREE.BufferGeometry();
+  const points = Array.from({ length: 8 }, (_, i) => corner(i)).flatMap((c) => [c.x, c.y, c.z]);
+  geometry.setAttribute("position", new THREE.BufferAttribute(new Float32Array(points), 3));
+  geometry.computeBoundingBox();
+  const mesh = new THREE.Mesh(geometry, new THREE.MeshBasicMaterial());
+  mesh.userData = {
+    originalMeshInstance: {
+      node: { GetName: () => "" },
+      GetMesh: () => ({
+        GetName: () => o.name,
+        VertexCount: () => 8,
+        GetVertex: corner,
+      }),
     },
   };
+  root.add(mesh);
   return mesh;
 }
 
 function fakeViewer(objects: RawObject[]) {
-  const meshes = objects.map(fakeMesh);
+  const root = new THREE.Group();
+  root.matrix.fromArray(Z_UP_TO_Y_UP);
+  root.matrixAutoUpdate = false;
+  root.updateMatrixWorld(true);
+  const meshes = objects.map((o) => fakeMesh(o, root));
   const engine = {
     mainModel: {
       EnumerateMeshesAndLines: (cb: (m: unknown) => void) => meshes.forEach(cb),
@@ -192,6 +195,7 @@ const args = process.argv.slice(2);
 const quiet = args.includes("--quiet");
 const mutate = args.includes("--mutate");
 const showParts = args.includes("--parts");
+const showFittings = args.includes("--fittings");
 // The guide's own ?debug log (joint paths, refinements), shown as it runs
 const debug = args.includes("--debug");
 if (debug) (globalThis as { window?: unknown }).window = { location: { search: "?debug" } };
@@ -271,12 +275,15 @@ async function main() {
     // a cabinet split with a 3D DXF has them
     const locationsFile = file.replace(/\.(3ds|json)$/i, ".locations.json");
     const locations = existsSync(locationsFile) ? JSON.parse(readFileSync(locationsFile, "utf8")) : undefined;
+    // The cabinet's fittings list ("<model>.fittings.json": [{ partId, qty }])
+    const fittingsFile = file.replace(/\.(3ds|json)$/i, ".fittings.json");
+    const fittingsList = existsSync(fittingsFile) ? JSON.parse(readFileSync(fittingsFile, "utf8")) : undefined;
 
     const controller = new AssemblyGuideController();
     const log = console.log;
     if (!debug) console.log = () => {};
     try {
-      controller.initDynamic(fakeViewer(objects), { RGBColor: class {} }, {}, locations);
+      controller.initDynamic(fakeViewer(objects), { RGBColor: class {} }, {}, locations, fittingsList);
     } finally {
       console.log = log;
     }
@@ -341,6 +348,14 @@ async function main() {
         if (showParts) {
           for (const p of state.stepParts?.[i] ?? []) {
             log(`        - ${p.label}${p.quantity > 1 ? ` ×${p.quantity}` : ""}  ${p.width} × ${p.height} × ${p.thickness}`);
+          }
+        }
+        if (showFittings) {
+          for (const f of state.stepFittings?.[i] ?? []) {
+            log(`        + ${f.quantity}× ${f.label} — ${f.part}, ${f.face}`);
+          }
+          for (const h of (s as { helpers?: { title: string }[] }).helpers ?? []) {
+            if (/^(Before fitting|Hanging|Fixing to)/.test(h.title)) log(`        ? ${h.title}`);
           }
         }
       });

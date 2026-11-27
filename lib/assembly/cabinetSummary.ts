@@ -100,7 +100,7 @@ export function buildCabinetSummary(
     features.push({ label: "Drawers", count: drawerBoxCount });
   }
   if (hasRearBrace) {
-    features.push({ label: "Rear Brace" });
+    features.push({ label: "Wall Bar" });
   }
   if (overlayBottom) {
     features.push({ label: "Overlay Bottom" });

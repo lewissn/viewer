@@ -1,0 +1,42 @@
+   1. [Drawer Box - Left×2, Drawer Box - Right×2, Drawer Box - Back×2, Drawer Box - Bottom×2, Drawer×2] (assembleFirst)  Assemble this drawer first. Repeat for any other drawers in the same way.
+        + 4× Rafix Cam — Back UM-D [1], back face
+        + 2× Rafix Cam — Left Side UM-D [1], left face
+        + 2× Rafix Cam — Right Side UM-D [1], right face
+        + 4× Rafix Cam — Back UM-D [2], back face
+        + 2× Rafix Cam — Left Side UM-D [2], left face
+        + 2× Rafix Cam — Right Side UM-D [2], right face
+        + 2× Rafix Pin — Left Side UM-D [1], right face
+        + 2× Rafix Pin — Right Side UM-D [1], left face
+        + 2× Rafix Pin — Left Side UM-D [2], right face
+        + 2× Rafix Pin — Right Side UM-D [2], left face
+   2. [Bottom×1]  Position the bottom panel.
+        + 6× Rafix Cam — Bottom, underside
+        + 3× Rafix Pin — Bottom, top face
+   3. [Vertical Division×1]  Connect the divider to the bottom panel.
+        + 6× Rafix Cam — Vertical Division [1], both faces
+        + 2× Rafix Pin — Vertical Division [1], left edge
+        + 2× Rafix Pin — Vertical Division [1], right edge
+        ? Before fitting: drawer runners
+   4. [Top×1]  Attach the top panel over the divider to complete the inner structure.
+        + 6× Rafix Cam — Top, underside
+        + 3× Rafix Pin — Top, underside
+   5. [Back×1]  Slide the back panel into its grooves.
+        + 4× Right Angle Screws — Back, back face
+        ? Before fitting
+   6. [Left Side×1, Right Side×1]  Attach the left and right sides.
+        + 6× Rafix Pin — Right Side, left face
+        + 6× Rafix Pin — Left Side, right face
+        + 2× Rafix Pin — Left Side, right edge
+        + 2× Rafix Pin — Right Side, left edge
+   7. [Drawer Box - Left×2, Drawer Box - Right×2, Drawer Box - Back×2, Drawer Box - Bottom×2, Drawer×2] (insertAll)  Slide each assembled drawer into its opening in the cabinet.
+        + 4× Rafix Cam — Back UM-D [1], back face
+        + 2× Rafix Cam — Left Side UM-D [1], left face
+        + 2× Rafix Cam — Right Side UM-D [1], right face
+        + 4× Rafix Cam — Back UM-D [2], back face
+        + 2× Rafix Cam — Left Side UM-D [2], left face
+        + 2× Rafix Cam — Right Side UM-D [2], right face
+        + 2× Rafix Pin — Left Side UM-D [1], right face
+        + 2× Rafix Pin — Right Side UM-D [1], left face
+        + 2× Rafix Pin — Left Side UM-D [2], right face
+        + 2× Rafix Pin — Right Side UM-D [2], left face
+13677-l2d-drawers-grooved-back     steps= 7  issues=0  hidden=0

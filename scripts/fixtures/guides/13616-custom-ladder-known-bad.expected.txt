@@ -1,0 +1,25 @@
+   1. [Vertical Division - Centre×1]  Lay the centre divider front-edge-down to start the inner assembly.
+        + 4× Rafix Cam — Vertical Division [1], right face
+   2. [Fixed Shelf - Centre×5]  Connect the centre fixed shelves to the centre divider.
+        + 4× Rafix Cam — Fixed Shelf [1], underside
+        + 4× Rafix Cam — Fixed Shelf [2], underside
+        + 4× Rafix Cam — Fixed Shelf [3], underside
+        + 4× Rafix Cam — Fixed Shelf [4], underside
+        + 4× Rafix Cam — Fixed Shelf [5], underside
+   3. [Vertical Division - Outer×6]  Bring the other 6 dividers onto the free ends of the centre shelves.
+        + 4× Rafix Cam — Vertical Division [7], right face
+        + 4× Rafix Cam — Vertical Division [6], right face
+        + 2× Rafix Cam — Vertical Division [2], right face
+        + 2× Rafix Cam — Vertical Division [3], right face
+        + 2× Rafix Cam — Vertical Division [4], right face
+        + 4× Rafix Cam — Vertical Division [5], right face
+   4. [Bottom×1]  Connect the bottom panel to the divider assembly.
+        + 4× Rafix Cam — Bottom, underside
+   5. [Top×1]  Attach the top panel over the 7 dividers to complete the inner structure.
+        + 4× Rafix Cam — Top, top face
+   6. [Left Side×1, Right Side×1]  Attach the left and right sides.
+   7. [Back×1]  Secure the back panel to square the cabinet.
+        + 26× Right Angle Screws — Back, back face
+        + 51× Panel Pin — Back, back face
+        + 21× Rafix Pin — Back, front face
+13616-custom-ladder-known-bad      steps= 7  issues=4  hidden=0

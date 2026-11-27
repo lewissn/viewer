@@ -32,6 +32,7 @@
 
 import type { ResolvedFitting } from "./fittings";
 import type { FittingLocation } from "./projects";
+import type { Readiness } from "./assembly/readiness";
 
 /** Supabase Storage bucket holding imported models and textures. */
 export const PROJECT_FILES_BUCKET = "project-files";
@@ -66,6 +67,8 @@ export interface DetectedCabinet {
     warnings: string[];
     /** Each fitting mesh's panel and face, when a 3D DXF gave them */
     fittingLocations?: Record<string, FittingLocation>;
+    /** Whether the guide can go to the customer as it is (see assembly/readiness) */
+    readiness?: Readiness;
   };
   textures: ImportEntry[];
 }

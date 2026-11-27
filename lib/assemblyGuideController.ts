@@ -13,7 +13,7 @@
  * the THREE.js mesh objects directly (mesh.position), NOT the o3dv Nodes.
  */
 
-import type { AssemblyGuide, AssemblyStep } from "./assemblyGuides";
+import type { AssemblyGuide, AssemblyStep, StepHelper } from "./assemblyGuides";
 import {
   classifyPart,
   extractDrawerIndex,
@@ -60,6 +60,9 @@ const DRAWER_GROUP_KEYS = new Set([
   "Drawer Box - Bottom",
   "Drawer",
 ]);
+
+/** Panels that close the carcass box; the last of them ends the face-down build */
+const SHELL_GROUP_KEYS = new Set(["Back", "Left Side", "Right Side", "Top", "Bottom"]);
 
 /** Groups a handle or knob can be mounted on */
 const FRONT_GROUP_KEYS = new Set(["Door", "Drawer"]);
@@ -182,9 +185,12 @@ function exportBaseName(name: string): string {
  * Neutral copy for a step the validator had to move, e.g. "Fit the centre
  * fixed shelves and back."
  */
+/** What customers call a group where its key (kept for saved guides) differs */
+const GROUP_NAMES: Record<string, string> = { "Rear Brace": "Wall Bar" };
+
 function describeGroups(keys: string[], count: (key: string) => number = () => 1): string {
   const names = keys.map((k) => {
-    const [main, sub] = k.split(" - ");
+    const [main, sub] = (GROUP_NAMES[k] ?? k).split(" - ");
     const name = (sub ? `${sub} ${main}` : main).toLowerCase();
     if (count(k) < 2) return name;
     return name.endsWith("shelf") ? `${name.slice(0, -5)}shelves` : `${name}s`;
@@ -397,7 +403,9 @@ export class AssemblyGuideController {
     embeddedViewer: any,
     OV: any,
     overrides?: GuideOverrides,
-    fittingLocations?: Record<string, FittingLocation>
+    fittingLocations?: Record<string, FittingLocation>,
+    /** The cabinet's fittings list, for the hardware the model doesn't draw */
+    fittings?: { partId: string; qty: number }[]
   ) {
     this.viewerEngine = embeddedViewer.GetViewer();
     this.OV = OV;
@@ -473,6 +481,7 @@ export class AssemblyGuideController {
     // Structural back: same pattern — admin override, else model geometry.
     const backFixedToCarcass =
       overrides?.backFixedToCarcass ?? this.detectStructuralBack();
+    this._structuralBack = backFixedToCarcass;
     console.log(
       `[AssemblyGuide] Structural back: ${backFixedToCarcass}`,
       overrides?.backFixedToCarcass !== undefined
@@ -535,6 +544,43 @@ export class AssemblyGuideController {
       planned = this.planWithJoints(planned, generated.explodeOffsets);
     }
 
+    // Say when to fit the hardware that isn't a panel joint
+    planned = this.addFittingHelpers(planned, fittings ?? []);
+
+    // A hanging rail in one bay runs from a divider, not side to side
+    const railCopy = this.hangingRailCopy();
+    if (railCopy) {
+      planned = planned.map((s) =>
+        s.groupKeys.length === 1 && s.groupKeys[0] === "Hanging Rail" ? { ...s, copy: railCopy } : s
+      );
+    }
+
+    // Without a back nothing squares the box: check it on the step that closes it
+    if (!this.partGroups.has("Back")) {
+      const close = planned.map((s) => s.groupKeys.some((k) => SHELL_GROUP_KEYS.has(k))).lastIndexOf(true);
+      if (close >= 0) {
+        planned = planned.map((s, i) =>
+          i !== close
+            ? s
+            : {
+                ...s,
+                helpers: [
+                  ...(s.helpers ?? []),
+                  {
+                    title: "Square the cabinet",
+                    content:
+                      "There's no back to hold it square, so check now: measure corner to corner across the front both ways, push the longer corner in until they match to within 2 mm, then tighten every cam fully.",
+                  },
+                ],
+              }
+        );
+      }
+    }
+
+    // "The back panels" for one back, "the doors" for one door: the step text
+    // follows how many there really are (handles ride in the door group)
+    planned = planned.map((s) => ({ ...s, copy: this.matchCounts(s.copy, s.groupKeys) }));
+
     // Convert generated steps to AssemblyStep format
     this._activeSteps = [];
     this._stepGroupKeys = [];
@@ -566,6 +612,148 @@ export class AssemblyGuideController {
     this._currentStep = -1;
     this._assembledKeys.clear();
     this.notifyListeners();
+  }
+
+  /**
+   * Tell the customer when to fit the hardware that isn't a panel joint.
+   *
+   * Hardware the model draws on a panel is already listed with that panel's
+   * step. Some is not drawn at all (drawer runners, cabinet hangers, often
+   * legs), so it would only ever appear in the fittings list. Each gets a
+   * "Before fitting" note on the step where its panel is still loose and easy
+   * to work on, and anything that fixes the cabinet in place gets a note on
+   * the last step.
+   */
+  private addFittingHelpers(
+    steps: GeneratedStep[],
+    fittings: { partId: string; qty: number }[]
+  ): GeneratedStep[] {
+    const listed = (test: RegExp) => fittings.some((f) => test.test(f.partId) && f.qty > 0);
+    const drawn = (label: RegExp) =>
+      this.allParts.some((p) => p.isFitting && !!p.carrier && label.test(p.location?.label ?? ""));
+    const out = steps.map((s) => ({ ...s, helpers: s.helpers ? [...s.helpers] : undefined }));
+    const note = (index: number, helper: StepHelper) => {
+      if (index < 0) return;
+      const step = out[index];
+      step.helpers = [helper, ...(step.helpers ?? [])];
+      step.usesFittings = true;
+    };
+    const firstWith = (keys: string[]) =>
+      out.findIndex((s) => s.drawerMode !== "assembleFirst" && s.groupKeys.some((k) => keys.includes(k)));
+    const dividerKeys = [...this.partGroups.keys()].filter((k) => k.startsWith("Vertical Division"));
+
+    // Runners: on the inside faces of the sides and dividers, while loose
+    if (listed(/^DRAWER_RUNNER_/)) {
+      note(firstWith([...dividerKeys, "Left Side", "Right Side"]), {
+        title: "Before fitting: drawer runners",
+        content: `Screw the drawer runners to the marked holes on the inside faces of the sides${dividerKeys.length ? " and the faces of the dividers" : ""} before those panels go on, while they lie flat. Each drawer has a left and a right runner, front ends to the front edge.`,
+      });
+    }
+
+    // Legs and feet: under the bottom panel, while it is loose. Drawn legs
+    // already ride with their panel and are listed there.
+    if (listed(/^(LEG_|THIN_LEG_|MINI_FOOT$)/) && !drawn(/^(Leg|Mini Foot)/)) {
+      const feet = listed(/^MINI_FOOT$/);
+      note(firstWith(["Bottom"]), {
+        title: `Before fitting: ${feet ? "feet" : "legs"}`,
+        content: feet
+          ? "Screw the feet to the underside of the bottom panel at the marked holes before it goes in."
+          : "Screw the leg bases to the underside of the bottom panel (and under any divider that stands on a leg) at the marked holes, then push the legs in. It is much easier before the panel goes in.",
+      });
+    }
+
+    // Hanging and wall fixing, once the cabinet is built
+    const last = out.length - 1;
+    if (listed(/^(CABINET_HANGER|UNHANDED_BRACKET|SPIDER_BRACKET)$/)) {
+      note(last, {
+        title: "Hanging the cabinet",
+        content:
+          "Fix the wall plate or rail level on the wall first. Fit the hangers or brackets into the top back corners inside the cabinet, hook the cabinet on, then use their adjusting screws to set its height and pull it tight to the wall.",
+      });
+    }
+    if (listed(/^ANTI_TILT_BRACKET$/)) {
+      note(last, {
+        title: "Fixing to the wall",
+        content:
+          "Once the cabinet is in place, fix the anti-tilt bracket to the wall with the plugs and screws supplied. Don't skip this on a tall cabinet: it stops it tipping forward.",
+      });
+    }
+    return out;
+  }
+
+  /** Generator copy in the singular or plural the step's panels call for */
+  private matchCounts(copy: string, groupKeys: string[]): string {
+    const count = (k: string) =>
+      (this.partGroups.get(k) ?? []).filter((p) => !p.isFitting && !p.attachedTo).length;
+    const forms: [string, string, string][] = [
+      ["Back", "the back panel", "the back panels"],
+      ["Door", "the door", "the doors"],
+      ["Rear Brace", "the wall bar", "the wall bars"],
+      ["Fixed Shelf", "the fixed shelf", "the fixed shelves"],
+      ["Shelf", "the shelf", "the shelves"],
+    ];
+    let out = copy;
+    for (const [key, one, many] of forms) {
+      if (!groupKeys.includes(key)) continue;
+      const n = count(key);
+      if (n === 1) out = out.replace(new RegExp(`\\b${many}\\b`, "gi"), (m) => (m[0] === "T" ? one[0].toUpperCase() + one.slice(1) : one));
+      else if (n > 1) out = out.replace(new RegExp(`\\b${one}\\b(?!s)`, "gi"), (m) => (m[0] === "T" ? many[0].toUpperCase() + many.slice(1) : many));
+    }
+    return out;
+  }
+
+  /**
+   * "Fit the hanging rail between the divider and the right side": what each
+   * end of the rail meets, from the model. Null when it runs side to side
+   * (the generator's own copy says so) or can't be told.
+   */
+  private hangingRailCopy(): string | null {
+    const rails = (this.partGroups.get("Hanging Rail") ?? [])
+      .map((p) => this.getPartWorldBounds(p))
+      .filter((b): b is Box => b !== null);
+    if (rails.length === 0) return null;
+    const axes = ["x", "y", "z"] as const;
+    const panels = this.allParts.filter(
+      (p) =>
+        !p.isFitting &&
+        (p.groupKey === "Left Side" || p.groupKey === "Right Side" || p.groupKey.startsWith("Vertical Division"))
+    );
+    const dividerCount = panels.filter((p) => p.groupKey.startsWith("Vertical Division")).length;
+    const nameOf = (p: PartMesh) =>
+      p.groupKey === "Left Side" ? "the left side" : p.groupKey === "Right Side" ? "the right side" : dividerCount > 1 ? "a divider" : "the divider";
+
+    const describe = (rail: Box): string | null => {
+      const a = axes.reduce((m, k) => (rail.max[k] - rail.min[k] > rail.max[m] - rail.min[m] ? k : m));
+      const others = axes.filter((k) => k !== a);
+      const mid = (k: (typeof axes)[number]) => (rail.min[k] + rail.max[k]) / 2;
+      // The panel facing each end of the rail, across the rail's line
+      const facing = (end: number, dir: 1 | -1) => {
+        let best: PartMesh | null = null;
+        let gap = Infinity;
+        for (const p of panels) {
+          const b = this.getPartWorldBounds(p);
+          if (!b || !others.every((k) => b.min[k] <= mid(k) && mid(k) <= b.max[k])) continue;
+          const g = dir > 0 ? b.min[a] - end : end - b.max[a];
+          if (g > -5 && g < gap) {
+            gap = g;
+            best = p;
+          }
+        }
+        return gap < 60 ? best : null;
+      };
+      const lo = facing(rail.min[a], -1);
+      const hi = facing(rail.max[a], 1);
+      if (!lo || !hi) return null;
+      const ends = [lo, hi].sort((p, q) => (p.groupKey === "Left Side" ? -1 : q.groupKey === "Left Side" ? 1 : 0));
+      if (ends.every((p) => p.groupKey === "Left Side" || p.groupKey === "Right Side")) return null;
+      return `${nameOf(ends[0])} and ${nameOf(ends[1])}`;
+    };
+
+    const spans = [...new Set(rails.map(describe))];
+    if (spans.length !== 1 || !spans[0]) return null;
+    return rails.length === 1
+      ? `Fit the hanging rail between ${spans[0]}.`
+      : `Fit the hanging rails between ${spans[0]}.`;
   }
 
   /** Collect all THREE.Mesh objects from the viewer */
@@ -854,12 +1042,25 @@ export class AssemblyGuideController {
     if (!(thickness > 0) || !isFinite(thickness)) return false;
 
     // Direction: the top may sit at either end of the detected axis
+    // A top that spans the full width, over both sides' outer faces, overlays
+    // them even when the sides run up into housings in it (12mm deep on some
+    // MDF builds); a top housed between the sides stops short of their faces
+    let reach = 0.5;
+    if (left && right) {
+      const across = (["x", "y", "z"] as const)
+        .filter((a) => a !== upAxis)
+        .reduce((m, a) =>
+          Math.abs(center(left, a) - center(right, a)) > Math.abs(center(left, m) - center(right, m)) ? a : m
+        );
+      const tol = thickness * 0.1;
+      if (top.min[across] <= sides.min[across] + tol && top.max[across] >= sides.max[across] - tol) reach = 0.75;
+    }
     const overlay =
       center(top, upAxis) >= center(sides, upAxis)
         ? // Top at positive end: its underside should be at/above the sides' top edge
-          top.min[upAxis] > sides.max[upAxis] - thickness * 0.5
+          top.min[upAxis] > sides.max[upAxis] - thickness * reach
         : // Top at negative end (flipped axis)
-          top.max[upAxis] < sides.min[upAxis] + thickness * 0.5;
+          top.max[upAxis] < sides.min[upAxis] + thickness * reach;
 
     log(
       `Overlay-top detection: axis=${upAxis}, topRange=[${top.min[upAxis].toFixed(1)}, ${top.max[upAxis].toFixed(1)}], sidesRange=[${sides.min[upAxis].toFixed(1)}, ${sides.max[upAxis].toFixed(1)}], thickness=${thickness.toFixed(1)} -> ${overlay}`
@@ -1050,6 +1251,17 @@ export class AssemblyGuideController {
 
     const widthMid = (center(left, widthAxis) + center(right, widthAxis)) / 2;
     const leftIsLower = center(left, widthAxis) < center(right, widthAxis);
+    // A middle stile (mullion) stands in front of a divider and is cammed to
+    // its front edge, not to a side
+    const dividers = this.allParts
+      .filter((p) => p.groupKey.startsWith("Vertical Division") && !p.isFitting)
+      .map((p) => this.getPartWorldBounds(p))
+      .filter((b): b is { min: Vec3; max: Vec3 } => b !== null);
+    const nearestIsDivider = (b: { min: Vec3; max: Vec3 }) => {
+      const c = center(b, widthAxis);
+      const toSide = Math.min(Math.abs(c - center(left, widthAxis)), Math.abs(c - center(right, widthAxis)));
+      return dividers.some((d) => Math.abs(c - center(d, widthAxis)) < toSide);
+    };
 
     for (const part of ffParts) {
       const b = this.getPartWorldBounds(part);
@@ -1057,7 +1269,10 @@ export class AssemblyGuideController {
       const uExt = extent(b, upAxis);
       const wExt = extent(b, widthAxis);
 
-      if (uExt > 1.5 * wExt) {
+      if (uExt > 1.5 * wExt && nearestIsDivider(b)) {
+        // Tall rail over a divider → a mullion on that divider
+        part.groupKey = "Face Frame - Divider";
+      } else if (uExt > 1.5 * wExt) {
         // Tall rail → belongs to a side panel
         const isLowerSide = center(b, widthAxis) < widthMid;
         part.groupKey =
@@ -1306,12 +1521,20 @@ export class AssemblyGuideController {
     const backsMid = panels.reduce((s, x) => s + mid(x.b), 0) / panels.length;
     const rearward = Math.sign(backsMid - sidesMid);
 
+    // PolyBoard's "Double-Back" is a generic panel type the shop uses for any
+    // extra full-thickness strip, so where it sits decides what it is
     for (const { part, b } of backs) {
-      if (!isStrip(b)) continue;
-      // Behind the back panels, not a strip at the front of the unit
-      if (rearward === 0 || (mid(b) - backsMid) * rearward < 0) continue;
-      part.groupKey = "Rear Brace";
-      log(`Back rail: "${part.name}" (${dims(b)[1].toFixed(0)} tall) -> Rear Brace`);
+      if (!isStrip(b) || rearward === 0) continue;
+      const behind = (mid(b) - backsMid) * rearward;
+      if (behind >= 0) {
+        // Behind the backs: a wall bar, cammed through to its outer face
+        part.groupKey = "Rear Brace";
+        log(`Back rail: "${part.name}" (${dims(b)[1].toFixed(0)} tall) -> Rear Brace (wall bar)`);
+      } else if (-behind > sideT) {
+        // Well in front of the backs: a front rail between the sides
+        part.groupKey = "Front Rail";
+        log(`Back rail: "${part.name}" (${dims(b)[1].toFixed(0)} tall) -> Front Rail`);
+      }
     }
   }
 
@@ -1599,16 +1822,25 @@ export class AssemblyGuideController {
       pivot,
     };
 
+    // A grooved-in back can go in before the last side or top closes the box,
+    // so the cabinet stays down (and is squared) until the step that closes it
     const back = this._activeSteps.map((s) => s.prefixes.includes("Back")).lastIndexOf(true);
+    const closing =
+      back < 0
+        ? -1
+        : Math.max(
+            back,
+            this._activeSteps.map((s) => s.prefixes.some((k) => SHELL_GROUP_KEYS.has(k))).lastIndexOf(true)
+          );
     const first = this._activeSteps.findIndex(
       (s) => s.drawerMode !== "assembleFirst" && !s.prefixes.every((k) => DRAWER_GROUP_KEYS.has(k))
     );
-    if (back >= 0 && first >= 0 && first <= back) {
-      for (let i = first; i <= back; i++) this._activeSteps[i].faceDown = true;
-      if (back + 1 < this._activeSteps.length) this._activeSteps[back + 1].standUp = true;
+    if (closing >= 0 && first >= 0 && first <= closing) {
+      for (let i = first; i <= closing; i++) this._activeSteps[i].faceDown = true;
+      if (closing + 1 < this._activeSteps.length) this._activeSteps[closing + 1].standUp = true;
     }
-    if (back >= 0) {
-      this._activeSteps[back].squareCheck = true;
+    if (closing >= 0) {
+      this._activeSteps[closing].squareCheck = true;
       this._diagonals = this.makeDiagonals();
     }
   }
@@ -1871,6 +2103,9 @@ export class AssemblyGuideController {
     }
   }
 
+  /** The back is a full-thickness panel cammed to the carcass, not grooved in */
+  private _structuralBack = false;
+
   /** Per panel: the local direction it arrives along, from its joints (see jointDirections) */
   private _jointDirections = new Map<PartMesh, Vec3>();
 
@@ -1921,8 +2156,12 @@ export class AssemblyGuideController {
     offsets: Record<string, [number, number, number]>
   ): Map<PartMesh, Vec3> {
     const out = new Map<PartMesh, Vec3>();
+    // Only connectors that hold two panels together say how they meet:
+    // screw heads and drilling marks (unlabelled) can be screws driven in
+    // afterwards from outside, such as 40mm screws up through a bottom, and
+    // hinges, handles, legs and shelf pins join nothing
     const located = this.allParts.filter(
-      (p) => p.carrier && p.location && !p.synthetic && !/hinge|handle|knob|leg/i.test(p.location.label ?? "")
+      (p) => p.carrier && p.location && !p.synthetic && /^(Rafix|Clamex)/i.test(p.location.label ?? "")
     );
 
     const stepOf = new Map<string, number>();
@@ -2163,6 +2402,35 @@ export class AssemblyGuideController {
         ),
       };
     });
+
+    // A grooved back trapped by the panels round it slides in before the last
+    // of them closes the box; it is squared and fixed on that closing step.
+    const backIdx = planned.map((s) => s.groupKeys.includes("Back")).lastIndexOf(true);
+    const closeIdx = planned.map((s) => s.groupKeys.some((k) => SHELL_GROUP_KEYS.has(k))).lastIndexOf(true);
+    if (backIdx >= 0 && closeIdx > backIdx) {
+      const n = this.partGroups.get("Back")?.length ?? 1;
+      const others = planned[backIdx].groupKeys.filter((k) => k !== "Back");
+      const theBack = n > 1 ? "the back panels" : "the back panel";
+      const then = others.length
+        ? `, then ${describeGroups(others, (k) => this.partGroups.get(k)?.length ?? 1).replace(/\.$/, "").replace(/^./, (c) => c.toLowerCase())}`
+        : "";
+      planned[backIdx] = {
+        ...planned[backIdx],
+        // A cammed full-thickness back has no grooves: the pins in the panels
+        // round it go into its edges, so it is set in before the box closes
+        copy: this._structuralBack
+          ? `Set ${theBack} in place before the box is closed${then}.`
+          : `Slide ${theBack} into ${n > 1 ? "their" : "its"} grooves${then}.`,
+        helpers: [
+          {
+            title: "Before fitting",
+            content: this._structuralBack
+              ? "With the cabinet still face-down, lower the back onto the pins in the panels already fitted. Lock its cams once the remaining panels are on, after squaring the cabinet."
+              : "With the cabinet still face-down, slide the back in from the open side along the grooves until it sits fully home. Leave its screws out for now: once the cabinet is closed you square it and fix the back.",
+          },
+        ],
+      };
+    }
 
     const issues: ValidationIssue[] = [...repair.result.issues];
     planned.forEach((step, i) => {

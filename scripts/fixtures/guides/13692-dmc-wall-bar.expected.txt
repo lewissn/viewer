@@ -1,0 +1,29 @@
+   1. [Bottom×1]  Position the bottom panel.
+        + 4× Rafix Cam — Bottom, top face
+        + 2× Rafix Pin — Bottom, top face
+        ? Before fitting: legs
+   2. [Vertical Division×1]  Connect the divider to the bottom panel.
+        + 4× Rafix Cam — Vertical Division [1], both faces
+        + 8× Shelf Pin — Vertical Division [1], both faces
+   3. [Top×1]  Attach the top panel over the divider to complete the inner structure.
+        + 4× Rafix Cam — Top, underside
+        + 5× Rafix Pin — Top, underside
+   4. [Back×2]  Slide the back panels into their grooves.
+        + 14× Right Angle Screws — Back, back face
+        ? Before fitting
+   5. [Left Side×1, Right Side×1]  Attach the left and right sides.
+        + 3× Hinge plate — Right Side, inside face
+        + 3× Hinge plate — Left Side, inside face
+        + 4× Shelf Pin — Right Side, inside face
+        + 4× Shelf Pin — Left Side, inside face
+        + 4× Rafix Pin — Right Side, left face
+        + 4× Rafix Pin — Left Side, right face
+   6. [Rear Brace×1]  Fit the wall bar behind the back.
+        + 3× Rafix Cam — Double-Back [1], back face
+   7. [Shelf×4]  Insert the shelves.
+   8. [Door×2]  Fit the doors to the carcass.
+        + 2× Knob — Door 1 (Double) [1], front face
+        + 6× Hinge — Doors, clip onto their plates
+   9. [Counter Top×1]  Place the counter top to finish.
+        ? Hanging the cabinet
+13692-dmc-wall-bar                 steps= 9  issues=0  hidden=0

@@ -20,6 +20,7 @@ import {
   type SplitCandidate,
 } from "@/lib/projectSplitImport";
 import { CATEGORY_LABELS } from "@/lib/fittings";
+import type { Readiness } from "@/lib/assembly/readiness";
 
 type Stage = "drop" | "review" | "uploading" | "done";
 
@@ -898,6 +899,35 @@ function SplitReview({
   );
 }
 
+const READINESS_LABELS: Record<Readiness["status"], { text: string; className: string }> = {
+  ready: { text: "Guide ready", className: "bg-[#e8f5ec] text-[#1d6b3a]" },
+  hold: { text: "Check before sending", className: "bg-[#fdf0e1] text-[#92400e]" },
+  "doors-only": { text: "Doors-only card", className: "bg-[#eef3fb] text-[#1d4f91]" },
+  "no-guide": { text: "No guide", className: "bg-[#f5f5f7] text-[#424245]" },
+};
+
+/** Whether the cabinet's guide can go out as imported, and why not */
+function ReadinessNote({ readiness }: { readiness?: Readiness }) {
+  if (!readiness) return null;
+  const label = READINESS_LABELS[readiness.status];
+  return (
+    <div className="mt-2.5">
+      <span className={`inline-block rounded-md px-2 py-0.5 text-[11px] font-medium ${label.className}`}>
+        {label.text}
+      </span>
+      {readiness.reasons.length > 0 && (
+        <ul className="mt-1.5 grid gap-0.5">
+          {readiness.reasons.map((r, i) => (
+            <li key={i} className="text-[12px] text-[#92400e]">
+              {r}
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}
+
 /** One split cabinet: include toggle, editable name, size and fittings. */
 function SplitRow({
   candidate: c,
@@ -961,6 +991,8 @@ function SplitRow({
               </>
             )}
           </p>
+
+          <ReadinessNote readiness={c.readiness} />
 
           {c.groupKeys.length > 0 && (
             <div className="mt-2.5 flex flex-wrap gap-1.5">

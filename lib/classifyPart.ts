@@ -180,6 +180,8 @@ export const DEFAULT_EXPLODE_OFFSETS: Record<string, [number, number, number]> =
   // Straight in from the back: wall bars go in after the back panel, between
   // the sides they are cammed to
   "Rear Brace": [0, 1, 0],
+  // A "Double-Back" strip at the front, between the sides (split by geometry)
+  "Front Rail": [0, 1, 0],
   Door: [0, -1.4, 0],
   "Counter Top": [0, 1.3, 0],
   "Face Frame": [0, 0, 1.0],

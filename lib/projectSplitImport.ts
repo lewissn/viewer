@@ -39,6 +39,7 @@ import {
 } from "./hardwareFittings";
 import { hardwareListOrder, readPolyboardProject, type ProjectFitting } from "./polyboardProject";
 import { classifyPart } from "./classifyPart";
+import { assessReadiness, type Readiness } from "./assembly/readiness";
 import type { DetectedCabinet, ImportEntry, ProjectModelSource } from "./importFolder";
 import type { FittingLocation } from "./projects";
 
@@ -64,6 +65,8 @@ export interface SplitCandidate {
   fittings: FittingsSource;
   /** Each fitting mesh's panel and face, by mesh name, when a 3D DXF gave them */
   fittingLocations?: Record<string, FittingLocation>;
+  /** Whether its guide can go to the customer as it is, from the exports alone */
+  readiness: Readiness;
   textures: ImportEntry[];
   /** Project model it came from */
   modelPath: string;
@@ -214,16 +217,22 @@ export async function splitProjectModels(sources: ProjectModelSource[]): Promise
         const dxf = readPolyboardDxf(await readDxfText(source.dxf));
         split = splitProjectByDxf(file.objects, dxf);
         if (!split) {
+          const modelTime = source.model.lastModified;
+          const dxfTime = source.dxf.lastModified;
+          const modelOlder = modelTime && dxfTime && dxfTime - modelTime > STALE_AFTER_MS;
           warnings.push(
-            `${dxfName} doesn't line up with ${modelName} (${dxfMismatch(file.objects, dxf)}) — they ` +
-              `look like exports of different revisions — so cabinets were worked out from the model ` +
-              `alone. Export both again from the final project to get PolyBoard's cabinet names.`
+            `${dxfName} doesn't line up with ${modelName} (${dxfMismatch(file.objects, dxf)}), so ` +
+              `cabinets were worked out from the model alone. ` +
+              (modelOlder
+                ? `The .3ds was exported ${describeGap(dxfTime - modelTime)} before the DXF: export the .3ds again from the final project.`
+                : `They look like exports of different revisions: export both again from the final project.`)
           );
         }
       } catch (err) {
         warnings.push(`${dxfName}: ${err instanceof Error ? err.message : "could not be read."}`);
       }
     }
+    const splitBy: "dxf" | "guessed" = split ? "dxf" : "guessed";
     split ??= splitProject(file.objects);
     for (const w of split.warnings) warnings.push(`${modelName}: ${w}`);
 
@@ -240,6 +249,7 @@ export async function splitProjectModels(sources: ProjectModelSource[]): Promise
 
     split.groups.forEach((group, g) => {
       const partNames = group.panels.map((p) => baseName(p.name));
+      const groupKeys = [...new Set(partNames.map((n) => classifyPart(n).groupKey))].sort();
       candidates.push({
         key: `${m}:${g}`,
         kind: group.kind,
@@ -248,8 +258,16 @@ export async function splitProjectModels(sources: ProjectModelSource[]): Promise
         panelCount: group.panels.length,
         hardwareCount: group.hardware.length,
         partNames,
-        groupKeys: [...new Set(partNames.map((n) => classifyPart(n).groupKey))].sort(),
+        groupKeys,
         fittings: fittings[g],
+        readiness: assessReadiness({
+          kind: group.kind,
+          name: group.name,
+          groupKeys,
+          fittings: fittings[g].fittings,
+          unrecognisedFittings: fittings[g].unrecognised,
+          split: splitBy,
+        }),
         fittingLocations: fittingLocations(group),
         textures: texturesFor(file, group, source.textures, byMaterial),
         modelPath: source.model.path,
@@ -303,6 +321,7 @@ export function candidatesToCabinets(
         fittings: candidate.fittings.fittings,
         warnings: candidate.fittings.notes,
         fittingLocations: candidate.fittingLocations,
+        readiness: candidate.readiness,
       },
     };
   });

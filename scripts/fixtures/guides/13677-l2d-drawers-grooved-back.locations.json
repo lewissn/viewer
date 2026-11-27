@@ -1,0 +1,264 @@
+{
+ "Bottom UM-D [3] 39": {
+  "part": "Bottom",
+  "face": "underside",
+  "label": "Rafix Cam"
+ },
+ "Bottom UM-D [3] 40": {
+  "part": "Top",
+  "face": "underside",
+  "label": "Rafix Cam"
+ },
+ "Bottom UM-D [3] 42": {
+  "part": "Bottom",
+  "face": "underside",
+  "label": "Rafix Cam"
+ },
+ "Bottom UM-D [3] 43": {
+  "part": "Top",
+  "face": "underside",
+  "label": "Rafix Cam"
+ },
+ "Bottom UM-D [3] 45": {
+  "part": "Bottom",
+  "face": "underside",
+  "label": "Rafix Cam"
+ },
+ "Bottom UM-D [3] 46": {
+  "part": "Top",
+  "face": "underside",
+  "label": "Rafix Cam"
+ },
+ "Bottom UM-D [3] 48": {
+  "part": "Bottom",
+  "face": "underside",
+  "label": "Rafix Cam"
+ },
+ "Bottom UM-D [3] 50": {
+  "part": "Bottom",
+  "face": "underside",
+  "label": "Rafix Cam"
+ },
+ "Bottom UM-D [3] 52": {
+  "part": "Bottom",
+  "face": "underside",
+  "label": "Rafix Cam"
+ },
+ "Bottom UM-D [3] 54": {
+  "part": "Vertical Division [1]",
+  "face": "both faces",
+  "label": "Rafix Cam"
+ },
+ "Bottom UM-D [3] 57": {
+  "part": "Vertical Division [1]",
+  "face": "both faces",
+  "label": "Rafix Cam"
+ },
+ "Bottom UM-D [3] 60": {
+  "part": "Vertical Division [1]",
+  "face": "both faces",
+  "label": "Rafix Cam"
+ },
+ "Bottom UM-D [3] 63": {
+  "part": "Vertical Division [1]",
+  "face": "both faces",
+  "label": "Rafix Cam"
+ },
+ "Bottom UM-D [3] 66": {
+  "part": "Vertical Division [1]",
+  "face": "both faces",
+  "label": "Rafix Cam"
+ },
+ "Bottom UM-D [3] 69": {
+  "part": "Vertical Division [1]",
+  "face": "both faces",
+  "label": "Rafix Cam"
+ },
+ "Bottom UM-D [3] 72": {
+  "part": "Back UM-D [1]",
+  "face": "back face",
+  "label": "Rafix Cam"
+ },
+ "Bottom UM-D [3] 73": {
+  "part": "Back UM-D [1]",
+  "face": "back face",
+  "label": "Rafix Cam"
+ },
+ "Bottom UM-D [3] 74": {
+  "part": "Back UM-D [1]",
+  "face": "back face",
+  "label": "Rafix Cam"
+ },
+ "Bottom UM-D [3] 76": {
+  "part": "Back UM-D [1]",
+  "face": "back face",
+  "label": "Rafix Cam"
+ },
+ "Bottom UM-D [3] 78": {
+  "part": "Left Side UM-D [1]",
+  "face": "left face",
+  "label": "Rafix Cam"
+ },
+ "Bottom UM-D [3] 79": {
+  "part": "Right Side UM-D [1]",
+  "face": "right face",
+  "label": "Rafix Cam"
+ },
+ "Bottom UM-D [3] 80": {
+  "part": "Left Side UM-D [1]",
+  "face": "left face",
+  "label": "Rafix Cam"
+ },
+ "Bottom UM-D [3] 81": {
+  "part": "Right Side UM-D [1]",
+  "face": "right face",
+  "label": "Rafix Cam"
+ },
+ "Bottom UM-D [3] 82": {
+  "part": "Back UM-D [2]",
+  "face": "back face",
+  "label": "Rafix Cam"
+ },
+ "Bottom UM-D [3] 83": {
+  "part": "Back UM-D [2]",
+  "face": "back face",
+  "label": "Rafix Cam"
+ },
+ "Bottom UM-D [3] 84": {
+  "part": "Back UM-D [2]",
+  "face": "back face",
+  "label": "Rafix Cam"
+ },
+ "Bottom UM-D [3] 86": {
+  "part": "Back UM-D [2]",
+  "face": "back face",
+  "label": "Rafix Cam"
+ },
+ "Bottom UM-D [3] 88": {
+  "part": "Left Side UM-D [2]",
+  "face": "left face",
+  "label": "Rafix Cam"
+ },
+ "Bottom UM-D [3] 89": {
+  "part": "Right Side UM-D [2]",
+  "face": "right face",
+  "label": "Rafix Cam"
+ },
+ "Bottom UM-D [3] 90": {
+  "part": "Left Side UM-D [2]",
+  "face": "left face",
+  "label": "Rafix Cam"
+ },
+ "Bottom UM-D [3] 91": {
+  "part": "Right Side UM-D [2]",
+  "face": "right face",
+  "label": "Rafix Cam"
+ },
+ "Bottom UM-D [3] 112": {
+  "part": "Top",
+  "face": "underside",
+  "label": "Rafix Cam"
+ },
+ "Bottom UM-D [3] 114": {
+  "part": "Top",
+  "face": "underside",
+  "label": "Rafix Cam"
+ },
+ "Bottom UM-D [3] 116": {
+  "part": "Top",
+  "face": "underside",
+  "label": "Rafix Cam"
+ },
+ "Bottom UM-D [3] 121": {
+  "part": "Right Side",
+  "face": "inside face"
+ },
+ "Bottom UM-D [3] 122": {
+  "part": "Right Side",
+  "face": "inside face"
+ },
+ "Bottom UM-D [3] 123": {
+  "part": "Right Side",
+  "face": "inside face"
+ },
+ "Bottom UM-D [3] 124": {
+  "part": "Right Side",
+  "face": "inside face"
+ },
+ "Bottom UM-D [3] 125": {
+  "part": "Vertical Division [1]",
+  "face": "both faces"
+ },
+ "Bottom UM-D [3] 126": {
+  "part": "Vertical Division [1]",
+  "face": "both faces"
+ },
+ "Bottom UM-D [3] 127": {
+  "part": "Vertical Division [1]",
+  "face": "both faces"
+ },
+ "Bottom UM-D [3] 128": {
+  "part": "Vertical Division [1]",
+  "face": "both faces"
+ },
+ "Bottom UM-D [3] 129": {
+  "part": "Left Side",
+  "face": "inside face"
+ },
+ "Bottom UM-D [3] 130": {
+  "part": "Left Side",
+  "face": "inside face"
+ },
+ "Bottom UM-D [3] 131": {
+  "part": "Left Side",
+  "face": "inside face"
+ },
+ "Bottom UM-D [3] 132": {
+  "part": "Left Side",
+  "face": "inside face"
+ },
+ "Bottom UM-D [3] 133": {
+  "part": "Vertical Division [1]",
+  "face": "both faces"
+ },
+ "Bottom UM-D [3] 134": {
+  "part": "Vertical Division [1]",
+  "face": "both faces"
+ },
+ "Bottom UM-D [3] 135": {
+  "part": "Vertical Division [1]",
+  "face": "both faces"
+ },
+ "Bottom UM-D [3] 136": {
+  "part": "Vertical Division [1]",
+  "face": "both faces"
+ },
+ "Bottom UM-D [3] 161": {
+  "part": "Back",
+  "face": "back face",
+  "label": "Right Angle Screws"
+ },
+ "Bottom UM-D [3] 163": {
+  "part": "Back",
+  "face": "back face",
+  "label": "Right Angle Screws"
+ },
+ "Bottom UM-D [3] 165": {
+  "part": "Back",
+  "face": "back face",
+  "label": "Right Angle Screws"
+ },
+ "Bottom UM-D [3] 167": {
+  "part": "Back",
+  "face": "back face",
+  "label": "Right Angle Screws"
+ },
+ "Bottom UM-D [3] 169": {
+  "part": "Back",
+  "face": "back face"
+ },
+ "Bottom UM-D [3] 171": {
+  "part": "Back",
+  "face": "back face"
+ }
+}

@@ -1,0 +1,17 @@
+   1. [Bottom×1, Plinth×1, Left Side×1]  Secure the bottom and plinth panels to the left side.
+        + 6× Rafix Cam — Bottom, underside
+        + 3× Rafix Cam — Left Side, inside face
+        + 2× Rafix Cam — Plinth 1 [1], back face
+        + 2× Hinge plate — Left Side, inside face
+        + 2× Rafix Pin — Bottom, underside
+   2. [Right Side×1]  Attach the right side to complete the carcass frame.
+        + 3× Rafix Cam — Right Side, inside face
+        + 1× Shelf Pin — Right Side, inside face
+   3. [Top×1]  Align and fix the top panel over the sides to close the structure.
+   4. [Back×1]  Secure the back panel to square the cabinet.
+        + 11× Right Angle Screws — Back, back face
+        + 3× Panel Pin — Back, back face
+        + 2× Rafix Pin — Back, front face
+   5. [Door×1]  Fit the door to the carcass.
+        + 2× Hinge — Doors, clip onto their plates
+13552-msc-housed-overlay-top       steps= 5  issues=0  hidden=0

@@ -1,0 +1,26 @@
+   1. [Bottom×1]  Position the bottom panel.
+        + 4× Rafix Cam — Bottom, top face
+        + 12× Rafix Pin — Bottom, top face
+   2. [Vertical Division×2, Face Frame - Divider×2]  Connect the 2 dividers to the bottom panel, with their face frame pieces attached.
+        + 9× Rafix Cam — Vertical Division [1], both faces
+        + 9× Rafix Cam — Vertical Division [2], both faces
+        + 8× Shelf Pin — Vertical Division [2], both faces
+        + 8× Shelf Pin — Vertical Division [1], both faces
+        + 8× Rafix Pin — Bookcase FF [1], back face
+   3. [Top×1, Face Frame - Top×1]  Attach the top panel over the 2 dividers, with its face frame piece attached.
+        + 9× Rafix Cam — Top, underside
+        + 5× Rafix Pin — Bookcase FF [1], back face
+        + 10× Rafix Pin — Top, underside
+   4. [Back×3]  Set the back panels in place before the box is closed.
+        + 20× Rafix Cam — Back, back face
+        ? Before fitting
+   5. [Left Side×1, Right Side×1, Face Frame - Left×1, Face Frame - Right×1]  Attach the left and right sides, with their face frame pieces attached.
+        + 5× Rafix Cam — Right Side, inside face
+        + 5× Rafix Cam — Left Side, inside face
+        + 4× Shelf Pin — Right Side, inside face
+        + 4× Shelf Pin — Left Side, inside face
+        + 8× Rafix Pin — Right Side, left face
+        + 8× Rafix Pin — Left Side, right face
+        + 10× Rafix Pin — Bookcase FF [1], back face
+   6. [Shelf×6]  Insert the shelves.
+13637-mtb-mullions-structural-back steps= 6  issues=0  hidden=0

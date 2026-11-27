@@ -1,0 +1,861 @@
+{
+ "Rear Plinth [1] 16": {
+  "part": "Bottom",
+  "face": "underside",
+  "label": "Rafix Cam"
+ },
+ "Rear Plinth [1] 17": {
+  "part": "Bottom",
+  "face": "underside",
+  "label": "Rafix Cam"
+ },
+ "Rear Plinth [1] 18": {
+  "part": "Bottom",
+  "face": "underside",
+  "label": "Rafix Cam"
+ },
+ "Rear Plinth [1] 19": {
+  "part": "Bottom",
+  "face": "underside",
+  "label": "Rafix Cam"
+ },
+ "Rear Plinth [1] 20": {
+  "part": "Bottom",
+  "face": "underside",
+  "label": "Rafix Cam"
+ },
+ "Rear Plinth [1] 21": {
+  "part": "Bottom",
+  "face": "underside",
+  "label": "Rafix Cam"
+ },
+ "Rear Plinth [1] 22": {
+  "part": "Right Side",
+  "face": "inside face",
+  "label": "Rafix Cam"
+ },
+ "Rear Plinth [1] 23": {
+  "part": "Left Side",
+  "face": "inside face",
+  "label": "Rafix Cam"
+ },
+ "Rear Plinth [1] 24": {
+  "part": "Vertical Division [1]",
+  "face": "both faces",
+  "label": "Rafix Cam"
+ },
+ "Rear Plinth [1] 25": {
+  "part": "Vertical Division [2]",
+  "face": "both faces",
+  "label": "Rafix Cam"
+ },
+ "Rear Plinth [1] 26": {
+  "part": "Vertical Division [3]",
+  "face": "both faces",
+  "label": "Rafix Cam"
+ },
+ "Rear Plinth [1] 27": {
+  "part": "Right Side",
+  "face": "inside face",
+  "label": "Rafix Cam"
+ },
+ "Rear Plinth [1] 28": {
+  "part": "Left Side",
+  "face": "inside face",
+  "label": "Rafix Cam"
+ },
+ "Rear Plinth [1] 29": {
+  "part": "Vertical Division [1]",
+  "face": "both faces",
+  "label": "Rafix Cam"
+ },
+ "Rear Plinth [1] 30": {
+  "part": "Vertical Division [2]",
+  "face": "both faces",
+  "label": "Rafix Cam"
+ },
+ "Rear Plinth [1] 31": {
+  "part": "Vertical Division [3]",
+  "face": "both faces",
+  "label": "Rafix Cam"
+ },
+ "Rear Plinth [1] 32": {
+  "part": "Right Side",
+  "face": "inside face",
+  "label": "Rafix Cam"
+ },
+ "Rear Plinth [1] 33": {
+  "part": "Left Side",
+  "face": "inside face",
+  "label": "Rafix Cam"
+ },
+ "Rear Plinth [1] 34": {
+  "part": "Vertical Division [1]",
+  "face": "both faces",
+  "label": "Rafix Cam"
+ },
+ "Rear Plinth [1] 35": {
+  "part": "Vertical Division [2]",
+  "face": "both faces",
+  "label": "Rafix Cam"
+ },
+ "Rear Plinth [1] 36": {
+  "part": "Vertical Division [3]",
+  "face": "both faces",
+  "label": "Rafix Cam"
+ },
+ "Rear Plinth [1] 37": {
+  "part": "Vertical Division [1]",
+  "face": "both faces",
+  "label": "Rafix Cam"
+ },
+ "Rear Plinth [1] 38": {
+  "part": "Vertical Division [2]",
+  "face": "both faces",
+  "label": "Rafix Cam"
+ },
+ "Rear Plinth [1] 39": {
+  "part": "Vertical Division [3]",
+  "face": "both faces",
+  "label": "Rafix Cam"
+ },
+ "Rear Plinth [1] 40": {
+  "part": "Plinth 1 [1]",
+  "face": "back face",
+  "label": "Rafix Cam"
+ },
+ "Rear Plinth [1] 41": {
+  "part": "Rear Plinth [1]",
+  "face": "back face",
+  "label": "Rafix Cam"
+ },
+ "Rear Plinth [1] 42": {
+  "part": "Vertical Division [1]",
+  "face": "both faces",
+  "label": "Rafix Cam"
+ },
+ "Rear Plinth [1] 43": {
+  "part": "Vertical Division [2]",
+  "face": "both faces",
+  "label": "Rafix Cam"
+ },
+ "Rear Plinth [1] 44": {
+  "part": "Vertical Division [3]",
+  "face": "both faces",
+  "label": "Rafix Cam"
+ },
+ "Rear Plinth [1] 45": {
+  "part": "Plinth 1 [1]",
+  "face": "back face",
+  "label": "Rafix Cam"
+ },
+ "Rear Plinth [1] 46": {
+  "part": "Rear Plinth [1]",
+  "face": "back face",
+  "label": "Rafix Cam"
+ },
+ "Rear Plinth [1] 47": {
+  "part": "Vertical Division [1]",
+  "face": "both faces",
+  "label": "Rafix Cam"
+ },
+ "Rear Plinth [1] 48": {
+  "part": "Vertical Division [2]",
+  "face": "both faces",
+  "label": "Rafix Cam"
+ },
+ "Rear Plinth [1] 49": {
+  "part": "Vertical Division [3]",
+  "face": "both faces",
+  "label": "Rafix Cam"
+ },
+ "Rear Plinth [1] 50": {
+  "part": "Plinth 1 [1]",
+  "face": "back face",
+  "label": "Rafix Cam"
+ },
+ "Rear Plinth [1] 51": {
+  "part": "Rear Plinth [1]",
+  "face": "back face",
+  "label": "Rafix Cam"
+ },
+ "Rear Plinth [1] 52": {
+  "part": "Plinth 1 [1]",
+  "face": "back face",
+  "label": "Rafix Cam"
+ },
+ "Rear Plinth [1] 53": {
+  "part": "Plinth 1 [1]",
+  "face": "back face",
+  "label": "Rafix Cam"
+ },
+ "Rear Plinth [1] 54": {
+  "part": "Rear Plinth [1]",
+  "face": "back face",
+  "label": "Rafix Cam"
+ },
+ "Rear Plinth [1] 55": {
+  "part": "Plinth 1 [1]",
+  "face": "back face",
+  "label": "Rafix Cam"
+ },
+ "Rear Plinth [1] 56": {
+  "part": "Rear Plinth [1]",
+  "face": "back face",
+  "label": "Rafix Cam"
+ },
+ "Rear Plinth [1] 57": {
+  "part": "Plinth 1 [1]",
+  "face": "back face",
+  "label": "Rafix Cam"
+ },
+ "Rear Plinth [1] 58": {
+  "part": "Rear Plinth [1]",
+  "face": "back face",
+  "label": "Rafix Cam"
+ },
+ "Rear Plinth [1] 59": {
+  "part": "Right Side",
+  "face": "inside face"
+ },
+ "Rear Plinth [1] 60": {
+  "part": "Right Side",
+  "face": "inside face"
+ },
+ "Rear Plinth [1] 61": {
+  "part": "Right Side",
+  "face": "inside face"
+ },
+ "Rear Plinth [1] 62": {
+  "part": "Right Side",
+  "face": "inside face"
+ },
+ "Rear Plinth [1] 63": {
+  "part": "Right Side",
+  "face": "inside face"
+ },
+ "Rear Plinth [1] 64": {
+  "part": "Vertical Division [3]",
+  "face": "both faces"
+ },
+ "Rear Plinth [1] 65": {
+  "part": "Vertical Division [3]",
+  "face": "both faces"
+ },
+ "Rear Plinth [1] 66": {
+  "part": "Vertical Division [3]",
+  "face": "both faces"
+ },
+ "Rear Plinth [1] 67": {
+  "part": "Vertical Division [3]",
+  "face": "both faces"
+ },
+ "Rear Plinth [1] 68": {
+  "part": "Vertical Division [3]",
+  "face": "both faces"
+ },
+ "Rear Plinth [1] 69": {
+  "part": "Right Side",
+  "face": "inside face"
+ },
+ "Rear Plinth [1] 70": {
+  "part": "Right Side",
+  "face": "inside face"
+ },
+ "Rear Plinth [1] 71": {
+  "part": "Right Side",
+  "face": "inside face"
+ },
+ "Rear Plinth [1] 72": {
+  "part": "Right Side",
+  "face": "inside face"
+ },
+ "Rear Plinth [1] 73": {
+  "part": "Right Side",
+  "face": "inside face"
+ },
+ "Rear Plinth [1] 74": {
+  "part": "Vertical Division [3]",
+  "face": "both faces"
+ },
+ "Rear Plinth [1] 75": {
+  "part": "Vertical Division [3]",
+  "face": "both faces"
+ },
+ "Rear Plinth [1] 76": {
+  "part": "Vertical Division [3]",
+  "face": "both faces"
+ },
+ "Rear Plinth [1] 77": {
+  "part": "Vertical Division [3]",
+  "face": "both faces"
+ },
+ "Rear Plinth [1] 78": {
+  "part": "Vertical Division [3]",
+  "face": "both faces"
+ },
+ "Rear Plinth [1] 79": {
+  "part": "Left Side",
+  "face": "inside face"
+ },
+ "Rear Plinth [1] 80": {
+  "part": "Left Side",
+  "face": "inside face"
+ },
+ "Rear Plinth [1] 81": {
+  "part": "Left Side",
+  "face": "inside face"
+ },
+ "Rear Plinth [1] 82": {
+  "part": "Left Side",
+  "face": "inside face"
+ },
+ "Rear Plinth [1] 83": {
+  "part": "Left Side",
+  "face": "inside face"
+ },
+ "Rear Plinth [1] 84": {
+  "part": "Vertical Division [1]",
+  "face": "both faces"
+ },
+ "Rear Plinth [1] 85": {
+  "part": "Vertical Division [1]",
+  "face": "both faces"
+ },
+ "Rear Plinth [1] 86": {
+  "part": "Vertical Division [1]",
+  "face": "both faces"
+ },
+ "Rear Plinth [1] 87": {
+  "part": "Vertical Division [1]",
+  "face": "both faces"
+ },
+ "Rear Plinth [1] 88": {
+  "part": "Vertical Division [1]",
+  "face": "both faces"
+ },
+ "Rear Plinth [1] 89": {
+  "part": "Left Side",
+  "face": "inside face"
+ },
+ "Rear Plinth [1] 90": {
+  "part": "Left Side",
+  "face": "inside face"
+ },
+ "Rear Plinth [1] 91": {
+  "part": "Left Side",
+  "face": "inside face"
+ },
+ "Rear Plinth [1] 92": {
+  "part": "Left Side",
+  "face": "inside face"
+ },
+ "Rear Plinth [1] 93": {
+  "part": "Left Side",
+  "face": "inside face"
+ },
+ "Rear Plinth [1] 94": {
+  "part": "Vertical Division [1]",
+  "face": "both faces"
+ },
+ "Rear Plinth [1] 95": {
+  "part": "Vertical Division [1]",
+  "face": "both faces"
+ },
+ "Rear Plinth [1] 96": {
+  "part": "Vertical Division [1]",
+  "face": "both faces"
+ },
+ "Rear Plinth [1] 97": {
+  "part": "Vertical Division [1]",
+  "face": "both faces"
+ },
+ "Rear Plinth [1] 98": {
+  "part": "Vertical Division [1]",
+  "face": "both faces"
+ },
+ "Rear Plinth [1] 99": {
+  "part": "Vertical Division [1]",
+  "face": "both faces"
+ },
+ "Rear Plinth [1] 100": {
+  "part": "Vertical Division [1]",
+  "face": "both faces"
+ },
+ "Rear Plinth [1] 101": {
+  "part": "Vertical Division [1]",
+  "face": "both faces"
+ },
+ "Rear Plinth [1] 102": {
+  "part": "Vertical Division [1]",
+  "face": "both faces"
+ },
+ "Rear Plinth [1] 103": {
+  "part": "Vertical Division [1]",
+  "face": "both faces"
+ },
+ "Rear Plinth [1] 104": {
+  "part": "Vertical Division [2]",
+  "face": "both faces"
+ },
+ "Rear Plinth [1] 105": {
+  "part": "Vertical Division [2]",
+  "face": "both faces"
+ },
+ "Rear Plinth [1] 106": {
+  "part": "Vertical Division [2]",
+  "face": "both faces"
+ },
+ "Rear Plinth [1] 107": {
+  "part": "Vertical Division [2]",
+  "face": "both faces"
+ },
+ "Rear Plinth [1] 108": {
+  "part": "Vertical Division [2]",
+  "face": "both faces"
+ },
+ "Rear Plinth [1] 109": {
+  "part": "Vertical Division [1]",
+  "face": "both faces"
+ },
+ "Rear Plinth [1] 110": {
+  "part": "Vertical Division [1]",
+  "face": "both faces"
+ },
+ "Rear Plinth [1] 111": {
+  "part": "Vertical Division [1]",
+  "face": "both faces"
+ },
+ "Rear Plinth [1] 112": {
+  "part": "Vertical Division [1]",
+  "face": "both faces"
+ },
+ "Rear Plinth [1] 113": {
+  "part": "Vertical Division [1]",
+  "face": "both faces"
+ },
+ "Rear Plinth [1] 114": {
+  "part": "Vertical Division [2]",
+  "face": "both faces"
+ },
+ "Rear Plinth [1] 115": {
+  "part": "Vertical Division [2]",
+  "face": "both faces"
+ },
+ "Rear Plinth [1] 116": {
+  "part": "Vertical Division [2]",
+  "face": "both faces"
+ },
+ "Rear Plinth [1] 117": {
+  "part": "Vertical Division [2]",
+  "face": "both faces"
+ },
+ "Rear Plinth [1] 118": {
+  "part": "Vertical Division [2]",
+  "face": "both faces"
+ },
+ "Rear Plinth [1] 119": {
+  "part": "Vertical Division [2]",
+  "face": "both faces"
+ },
+ "Rear Plinth [1] 120": {
+  "part": "Vertical Division [2]",
+  "face": "both faces"
+ },
+ "Rear Plinth [1] 121": {
+  "part": "Vertical Division [2]",
+  "face": "both faces"
+ },
+ "Rear Plinth [1] 122": {
+  "part": "Vertical Division [2]",
+  "face": "both faces"
+ },
+ "Rear Plinth [1] 123": {
+  "part": "Vertical Division [2]",
+  "face": "both faces"
+ },
+ "Rear Plinth [1] 124": {
+  "part": "Vertical Division [3]",
+  "face": "both faces"
+ },
+ "Rear Plinth [1] 125": {
+  "part": "Vertical Division [3]",
+  "face": "both faces"
+ },
+ "Rear Plinth [1] 126": {
+  "part": "Vertical Division [3]",
+  "face": "both faces"
+ },
+ "Rear Plinth [1] 127": {
+  "part": "Vertical Division [3]",
+  "face": "both faces"
+ },
+ "Rear Plinth [1] 128": {
+  "part": "Vertical Division [3]",
+  "face": "both faces"
+ },
+ "Rear Plinth [1] 129": {
+  "part": "Vertical Division [2]",
+  "face": "both faces"
+ },
+ "Rear Plinth [1] 130": {
+  "part": "Vertical Division [2]",
+  "face": "both faces"
+ },
+ "Rear Plinth [1] 131": {
+  "part": "Vertical Division [2]",
+  "face": "both faces"
+ },
+ "Rear Plinth [1] 132": {
+  "part": "Vertical Division [2]",
+  "face": "both faces"
+ },
+ "Rear Plinth [1] 133": {
+  "part": "Vertical Division [2]",
+  "face": "both faces"
+ },
+ "Rear Plinth [1] 134": {
+  "part": "Vertical Division [3]",
+  "face": "both faces"
+ },
+ "Rear Plinth [1] 135": {
+  "part": "Vertical Division [3]",
+  "face": "both faces"
+ },
+ "Rear Plinth [1] 136": {
+  "part": "Vertical Division [3]",
+  "face": "both faces"
+ },
+ "Rear Plinth [1] 137": {
+  "part": "Vertical Division [3]",
+  "face": "both faces"
+ },
+ "Rear Plinth [1] 138": {
+  "part": "Vertical Division [3]",
+  "face": "both faces"
+ },
+ "Rear Plinth [1] 139": {
+  "part": "Right Side",
+  "face": "inside face",
+  "label": "Shelf Pin"
+ },
+ "Rear Plinth [1] 140": {
+  "part": "Vertical Division [3]",
+  "face": "both faces",
+  "label": "Shelf Pin"
+ },
+ "Rear Plinth [1] 141": {
+  "part": "Right Side",
+  "face": "inside face",
+  "label": "Shelf Pin"
+ },
+ "Rear Plinth [1] 142": {
+  "part": "Vertical Division [3]",
+  "face": "both faces",
+  "label": "Shelf Pin"
+ },
+ "Rear Plinth [1] 143": {
+  "part": "Left Side",
+  "face": "inside face",
+  "label": "Shelf Pin"
+ },
+ "Rear Plinth [1] 144": {
+  "part": "Vertical Division [1]",
+  "face": "both faces",
+  "label": "Shelf Pin"
+ },
+ "Rear Plinth [1] 145": {
+  "part": "Left Side",
+  "face": "inside face",
+  "label": "Shelf Pin"
+ },
+ "Rear Plinth [1] 146": {
+  "part": "Vertical Division [1]",
+  "face": "both faces",
+  "label": "Shelf Pin"
+ },
+ "Rear Plinth [1] 147": {
+  "part": "Vertical Division [1]",
+  "face": "both faces",
+  "label": "Shelf Pin"
+ },
+ "Rear Plinth [1] 148": {
+  "part": "Vertical Division [2]",
+  "face": "both faces",
+  "label": "Shelf Pin"
+ },
+ "Rear Plinth [1] 149": {
+  "part": "Vertical Division [1]",
+  "face": "both faces",
+  "label": "Shelf Pin"
+ },
+ "Rear Plinth [1] 150": {
+  "part": "Vertical Division [2]",
+  "face": "both faces",
+  "label": "Shelf Pin"
+ },
+ "Rear Plinth [1] 151": {
+  "part": "Vertical Division [2]",
+  "face": "both faces",
+  "label": "Shelf Pin"
+ },
+ "Rear Plinth [1] 152": {
+  "part": "Vertical Division [3]",
+  "face": "both faces",
+  "label": "Shelf Pin"
+ },
+ "Rear Plinth [1] 153": {
+  "part": "Vertical Division [2]",
+  "face": "both faces",
+  "label": "Shelf Pin"
+ },
+ "Rear Plinth [1] 154": {
+  "part": "Vertical Division [3]",
+  "face": "both faces",
+  "label": "Shelf Pin"
+ },
+ "Rear Plinth [1] 155": {
+  "part": "Right Side",
+  "face": "inside face"
+ },
+ "Rear Plinth [1] 156": {
+  "part": "Vertical Division [3]",
+  "face": "both faces"
+ },
+ "Rear Plinth [1] 157": {
+  "part": "Right Side",
+  "face": "inside face"
+ },
+ "Rear Plinth [1] 158": {
+  "part": "Vertical Division [3]",
+  "face": "both faces"
+ },
+ "Rear Plinth [1] 159": {
+  "part": "Left Side",
+  "face": "inside face"
+ },
+ "Rear Plinth [1] 160": {
+  "part": "Vertical Division [1]",
+  "face": "both faces"
+ },
+ "Rear Plinth [1] 161": {
+  "part": "Left Side",
+  "face": "inside face"
+ },
+ "Rear Plinth [1] 162": {
+  "part": "Vertical Division [1]",
+  "face": "both faces"
+ },
+ "Rear Plinth [1] 163": {
+  "part": "Vertical Division [1]",
+  "face": "both faces"
+ },
+ "Rear Plinth [1] 164": {
+  "part": "Vertical Division [2]",
+  "face": "both faces"
+ },
+ "Rear Plinth [1] 165": {
+  "part": "Vertical Division [1]",
+  "face": "both faces"
+ },
+ "Rear Plinth [1] 166": {
+  "part": "Vertical Division [2]",
+  "face": "both faces"
+ },
+ "Rear Plinth [1] 167": {
+  "part": "Vertical Division [2]",
+  "face": "both faces"
+ },
+ "Rear Plinth [1] 168": {
+  "part": "Vertical Division [3]",
+  "face": "both faces"
+ },
+ "Rear Plinth [1] 169": {
+  "part": "Vertical Division [2]",
+  "face": "both faces"
+ },
+ "Rear Plinth [1] 170": {
+  "part": "Vertical Division [3]",
+  "face": "both faces"
+ },
+ "Rear Plinth [1] 171": {
+  "part": "Back",
+  "face": "back face",
+  "label": "Right Angle Screws"
+ },
+ "Rear Plinth [1] 172": {
+  "part": "Back",
+  "face": "back face",
+  "label": "Right Angle Screws"
+ },
+ "Rear Plinth [1] 173": {
+  "part": "Back",
+  "face": "back face",
+  "label": "Right Angle Screws"
+ },
+ "Rear Plinth [1] 174": {
+  "part": "Back",
+  "face": "back face",
+  "label": "Right Angle Screws"
+ },
+ "Rear Plinth [1] 175": {
+  "part": "Back",
+  "face": "back face",
+  "label": "Right Angle Screws"
+ },
+ "Rear Plinth [1] 176": {
+  "part": "Back",
+  "face": "back face",
+  "label": "Right Angle Screws"
+ },
+ "Rear Plinth [1] 177": {
+  "part": "Back",
+  "face": "back face",
+  "label": "Right Angle Screws"
+ },
+ "Rear Plinth [1] 178": {
+  "part": "Back",
+  "face": "back face",
+  "label": "Right Angle Screws"
+ },
+ "Rear Plinth [1] 179": {
+  "part": "Back",
+  "face": "back face",
+  "label": "Right Angle Screws"
+ },
+ "Rear Plinth [1] 180": {
+  "part": "Back",
+  "face": "back face",
+  "label": "Right Angle Screws"
+ },
+ "Rear Plinth [1] 181": {
+  "part": "Back",
+  "face": "back face",
+  "label": "Right Angle Screws"
+ },
+ "Rear Plinth [1] 182": {
+  "part": "Back",
+  "face": "back face",
+  "label": "Right Angle Screws"
+ },
+ "Rear Plinth [1] 183": {
+  "part": "Back",
+  "face": "back face",
+  "label": "Right Angle Screws"
+ },
+ "Rear Plinth [1] 184": {
+  "part": "Back",
+  "face": "back face",
+  "label": "Right Angle Screws"
+ },
+ "Rear Plinth [1] 185": {
+  "part": "Back",
+  "face": "back face",
+  "label": "Right Angle Screws"
+ },
+ "Rear Plinth [1] 186": {
+  "part": "Back",
+  "face": "back face",
+  "label": "Right Angle Screws"
+ },
+ "Rear Plinth [1] 187": {
+  "part": "Back",
+  "face": "back face",
+  "label": "Right Angle Screws"
+ },
+ "Rear Plinth [1] 188": {
+  "part": "Back",
+  "face": "back face"
+ },
+ "Rear Plinth [1] 189": {
+  "part": "Back",
+  "face": "back face"
+ },
+ "Rear Plinth [1] 190": {
+  "part": "Back",
+  "face": "back face"
+ },
+ "Rear Plinth [1] 191": {
+  "part": "Back",
+  "face": "back face"
+ },
+ "Rear Plinth [1] 192": {
+  "part": "Back",
+  "face": "back face"
+ },
+ "Rear Plinth [1] 193": {
+  "part": "Back",
+  "face": "back face"
+ },
+ "Rear Plinth [1] 194": {
+  "part": "Back",
+  "face": "back face"
+ },
+ "Rear Plinth [1] 195": {
+  "part": "Back",
+  "face": "back face"
+ },
+ "Rear Plinth [1] 196": {
+  "part": "Back",
+  "face": "back face"
+ },
+ "Rear Plinth [1] 197": {
+  "part": "Back",
+  "face": "back face"
+ },
+ "Rear Plinth [1] 198": {
+  "part": "Back",
+  "face": "back face"
+ },
+ "Rear Plinth [1] 199": {
+  "part": "Back",
+  "face": "back face"
+ },
+ "Rear Plinth [1] 200": {
+  "part": "Back",
+  "face": "back face"
+ },
+ "Rear Plinth [1] 201": {
+  "part": "Back",
+  "face": "back face"
+ },
+ "Rear Plinth [1] 202": {
+  "part": "Back",
+  "face": "back face"
+ },
+ "Rear Plinth [1] 203": {
+  "part": "Back",
+  "face": "back face"
+ },
+ "Rear Plinth [1] 204": {
+  "part": "Back",
+  "face": "back face"
+ },
+ "Rear Plinth [1] 205": {
+  "part": "Back",
+  "face": "back face"
+ },
+ "Rear Plinth [1] 206": {
+  "part": "Back",
+  "face": "back face"
+ },
+ "Rear Plinth [1] 207": {
+  "part": "Back",
+  "face": "back face"
+ },
+ "Rear Plinth [1] 208": {
+  "part": "Plinth 1 [1]",
+  "face": "back face",
+  "label": "Rafix Cam"
+ },
+ "Rear Plinth [1] 209": {
+  "part": "Rear Plinth [1]",
+  "face": "back face",
+  "label": "Rafix Cam"
+ },
+ "Rear Plinth [1] 210": {
+  "part": "Rear Plinth [1]",
+  "face": "back face",
+  "label": "Rafix Cam"
+ }
+}

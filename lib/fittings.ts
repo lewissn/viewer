@@ -90,6 +90,9 @@ const ALIASES: Record<string, AliasEntry> = {
     { partId: "SYSTEM_SCREW", qty: 5 }, { partId: "SCREW_17MM", qty: 2 },
   ],
   "HAFELE REAR HOLE": "IGNORE",
+  "LIBRA HANGER (290.41.910)": "CABINET_HANGER",
+  "ANGLED BRACKET": "ANGLED_BRACKET",
+  "ANGLED BRACKET (NO HOLES)": "ANGLED_BRACKET",
   "HINGE / FULL OVERLAY": [
     { partId: "FULL_HINGE_ARM", qty: 1 }, { partId: "HINGE_PLATE", qty: 1 },
     { partId: "SCREW_17MM", qty: 2 },
@@ -115,7 +118,7 @@ const ALIASES: Record<string, AliasEntry> = {
   ],
   "HINGE / BLIND CORNER -- 17MM (FF SIDE)": "IGNORE",
   "HINGE / INSET (NO HINGES REQUIRED)": "IGNORE",
-  "INSET STOP PIN": "SHELF_PIN",
+  "INSET STOP PIN": "DOOR_STOP_PIN",
   "HAFELE/KEKU-AS//APP/3D": [{ partId: "KEKU_PAIR", qty: 1 }, { partId: "SYSTEM_SCREW", qty: 4 }],
   "HAFELE/KEKU-AS//BIN/3D": [{ partId: "KEKU_PAIR", qty: 1 }, { partId: "SYSTEM_SCREW", qty: 4 }],
   "HAFELE/KEKU-EH//APP/3D": [{ partId: "KEKU_PAIR", qty: 1 }, { partId: "SYSTEM_SCREW", qty: 4 }],
@@ -234,7 +237,7 @@ const CANONICAL_PARTS: Record<string, CanonicalPart> = {
   SCREW_40MM_THICK: { id: "SCREW_40MM_THICK", label: "Screw 40x4mm", category: "SCREWS", description: "A heavy-duty 40x4mm screw used for wall-mounting brackets through wall plugs." },
   WALL_PLUG: { id: "WALL_PLUG", label: "Wall Plug", category: "SCREWS", description: "A plastic wall plug inserted into a drilled hole in the wall. The mounting screw expands it for a secure grip." },
   SYSTEM_SCREW: { id: "SYSTEM_SCREW", label: "System Screw", category: "SCREWS", description: "A euro-system screw designed for 32mm cabinet system holes. Used with drawer runners, Keku clips, and push-to-open pistons." },
-  BACK_CORNER_SCREW: { id: "BACK_CORNER_SCREW", label: "Right Angle Screws", category: "SCREWS", description: "Right-angle bracket screws used to secure back corner panels where two backs meet at 90 degrees." },
+  BACK_CORNER_SCREW: { id: "BACK_CORNER_SCREW", label: "Right Angle Screws", category: "SCREWS", description: "Right-angle screws that fix the back panel to the sides, top and bottom of the cabinet." },
   SPIDER_BRACKET: { id: "SPIDER_BRACKET", label: "Spider Bracket", category: "BRACKETS", description: "A concealed wall-mounting bracket that hooks onto a wall plate. Allows the cabinet to be hung and adjusted after fitting." },
   SPIDER_BRACKET_PLATE: { id: "SPIDER_BRACKET_PLATE", label: "Spider Bracket Plate", category: "BRACKETS", description: "The wall-mounted plate that the spider bracket hooks onto. Secured to the wall with plugs and screws." },
   SPIDER_BRACKET_HOLE_COVER: { id: "SPIDER_BRACKET_HOLE_COVER", label: "Spider Bracket Hole Cover", category: "BRACKETS", description: "A snap-on cover that conceals the spider bracket adjustment hole on the inside of the cabinet." },
@@ -242,8 +245,13 @@ const CANONICAL_PARTS: Record<string, CanonicalPart> = {
   UNHANDED_BRACKET_PLATE: { id: "UNHANDED_BRACKET_PLATE", label: "Unhanded Bracket Plate", category: "BRACKETS", description: "The wall plate for the unhanded bracket. Screwed to the wall with plugs and provides the hook point." },
   ANTI_TILT_BRACKET: { id: "ANTI_TILT_BRACKET", label: "Anti-Tilt Bracket", category: "BRACKETS", description: "A safety bracket that prevents tall cabinets from tipping forward. Secured to both the cabinet top and the wall." },
   L_BRACKET: { id: "L_BRACKET", label: "L-Bracket", category: "BRACKETS", description: "A metal L-shaped bracket screwed under the top at a back corner. Its other leg reaches past the back to fix the cabinet to the wall." },
+  CABINET_HANGER: { id: "CABINET_HANGER", label: "Cabinet Hanger", category: "BRACKETS", description: "A concealed hanger fitted inside a top corner of a wall unit. It hooks onto a wall rail or plate and adjusts the unit's height and depth once hung." },
+  ANGLED_BRACKET: { id: "ANGLED_BRACKET", label: "Angled Bracket", category: "BRACKETS", description: "A small metal angle bracket that joins two panels at 90 degrees, or fixes the unit to a worktop or wall." },
   ANTI_TILT_PLATE: { id: "ANTI_TILT_PLATE", label: "Anti-Tilt Plate", category: "BRACKETS", description: "The wall plate for the anti-tilt bracket. Fixed to the wall and interlocks with the cabinet bracket." },
   DRAWER_RUNNER_250_450: { id: "DRAWER_RUNNER_250-450", label: "Drawer Runner 250-450", category: "DRAWERS", description: "An undermount soft-close drawer runner suitable for drawer depths between 250mm and 450mm." },
+  DRAWER_RUNNER_300: { id: "DRAWER_RUNNER_300", label: "Drawer Runner 300", category: "DRAWERS", description: "An undermount soft-close drawer runner for 300mm deep drawers." },
+  DRAWER_RUNNER_400: { id: "DRAWER_RUNNER_400", label: "Drawer Runner 400", category: "DRAWERS", description: "An undermount soft-close drawer runner for 400mm deep drawers." },
+  DRAWER_RUNNER_450: { id: "DRAWER_RUNNER_450", label: "Drawer Runner 450", category: "DRAWERS", description: "An undermount soft-close drawer runner for 450mm deep drawers." },
   DRAWER_RUNNER_500: { id: "DRAWER_RUNNER_500", label: "Drawer Runner 500", category: "DRAWERS", description: "An undermount soft-close drawer runner for 500mm deep drawers." },
   DRAWER_RUNNER_550: { id: "DRAWER_RUNNER_550", label: "Drawer Runner 550", category: "DRAWERS", description: "An undermount soft-close drawer runner for 550mm deep drawers." },
   DRAWER_CLIP: { id: "DRAWER_CLIP", label: "Drawer Clip", category: "DRAWERS", description: "A front-fixing clip that secures the drawer face to the undermount runner system. Allows adjustment after fitting." },
@@ -252,6 +260,7 @@ const CANONICAL_PARTS: Record<string, CanonicalPart> = {
   INSET_HINGE_ARM: { id: "INSET_HINGE_ARM", label: "Inset Hinge Arm", category: "HINGES", description: "A soft-close hinge arm for inset doors that sit flush within the cabinet frame." },
   BLINDER_CORNER_HINGE: { id: "BLINDER_CORNER_HINGE", label: "Blinder Corner Hinge", category: "HINGES", description: "A special hinge for blind corner cabinets that allows the door to clear the adjacent cabinet." },
   HINGE_PLATE: { id: "HINGE_PLATE", label: "Hinge Plate", category: "HINGES", description: "A mounting plate that screws to the inside of the cabinet side panel. The hinge arm clips onto it for easy fitting and removal." },
+  DOOR_STOP_PIN: { id: "DOOR_STOP_PIN", label: "Door Stop Pin", category: "PINS", description: "A small pin pushed into the inside of the side panel, just behind the closing edge of an inset door, so the door stops flush with the front." },
   SHELF_PIN: { id: "SHELF_PIN", label: "Shelf Pin", category: "PINS", description: "A small metal or plastic pin that slots into the 5mm system holes to support adjustable shelves." },
   PANEL_PIN: { id: "PANEL_PIN", label: "Panel Pin", category: "PINS", description: "A small nail-like pin used to tack back panels into position on the cabinet carcass." },
   KEKU_PAIR: { id: "KEKU_PAIR", label: "Keku Pair", category: "KEKU", description: "A push-fit clip system for attaching decorative panels and plinths. One half fixes to the cabinet, the other to the panel." },
@@ -298,9 +307,18 @@ export interface ResolvedFitting {
 
 // ── Resolution ──
 
+// Aliases name parts by id, which can differ from the catalogue key
+// ("DRAWER_RUNNER_250-450" under DRAWER_RUNNER_250_450)
+const PARTS_BY_ID = new Map<string, CanonicalPart>(
+  Object.entries(CANONICAL_PARTS).flatMap(([key, part]) => [
+    [key, part],
+    [part.id, part],
+  ])
+);
+
 /** Look up a canonical part by its ID */
 export function getCanonicalPart(partId: string): CanonicalPart | undefined {
-  return CANONICAL_PARTS[partId];
+  return PARTS_BY_ID.get(partId);
 }
 
 /** Upper-case and collapse whitespace: "Gabrielle  Knob - Brass" -> "GABRIELLE KNOB - BRASS" */
@@ -323,7 +341,22 @@ function findAlias(erpName: string): AliasEntry | undefined {
   const exact = ALIAS_INDEX.get(key);
   if (exact) return exact;
   const unmarked = key.replace(/(\s*\(\*+\))+$/, "");
-  return unmarked !== key ? ALIAS_INDEX.get(unmarked) : undefined;
+  const found = unmarked !== key ? ALIAS_INDEX.get(unmarked) : undefined;
+  return found ?? runnerAlias(unmarked);
+}
+
+/**
+ * Hafele undermount runners by length, whatever the variant after the dash
+ * ("HAFELE UM 450 - LH", "HAFELE UM 400 - INSET (PTO)"). PolyBoard lists one
+ * row per runner, so "LH x4" on two drawers is two pairs.
+ */
+function runnerAlias(key: string): AliasEntry | undefined {
+  const m = key.match(/^HAFELE UM (\d+(?:-\d+)?) - /);
+  if (!m || !getCanonicalPart(`DRAWER_RUNNER_${m[1]}`)) return undefined;
+  return [
+    { partId: `DRAWER_RUNNER_${m[1]}`, qty: 1 }, { partId: "DRAWER_CLIP", qty: 1 },
+    { partId: "SYSTEM_SCREW", qty: 4 }, { partId: "SCREW_17MM", qty: 2 },
+  ];
 }
 
 /** Whether an ERP fitting name maps to anything (including a deliberate IGNORE). */
@@ -346,7 +379,7 @@ export function resolveErpFitting(
 
   // Single partId string
   if (typeof alias === "string") {
-    const part = CANONICAL_PARTS[alias];
+    const part = getCanonicalPart(alias);
     if (!part) return [];
     return [{ partId: part.id, label: part.label, category: part.category, description: part.description, qty: erpQty }];
   }
@@ -354,7 +387,7 @@ export function resolveErpFitting(
   // Array of { partId, qty } — multiply each qty by the ERP row quantity
   const results: ResolvedFitting[] = [];
   for (const entry of alias) {
-    const part = CANONICAL_PARTS[entry.partId];
+    const part = getCanonicalPart(entry.partId);
     if (!part) continue;
     results.push({
       partId: part.id,
@@ -402,6 +435,10 @@ export function resolveFittingsWithReport(
       }
     }
   }
+
+  // Customers count whole parts: the hardware list sometimes lists a leg once
+  // where the alias expects it twice, which would otherwise show "x0.5"
+  for (const f of totals.values()) f.qty = Math.ceil(f.qty - 1e-9);
 
   return { fittings: sortFittings(Array.from(totals.values())), unresolved };
 }
