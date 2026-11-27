@@ -48,7 +48,8 @@ for (const f of fixtures) {
     console.log(`wrote  ${name}`);
     continue;
   }
-  const want = fs.readFileSync(expectedPath, "utf8").trimEnd();
+  // Git may check the file out with CRLF line endings on Windows
+  const want = fs.readFileSync(expectedPath, "utf8").replace(/\r\n/g, "\n").trimEnd();
   if (got === want) {
     console.log(`ok     ${name}`);
   } else {
