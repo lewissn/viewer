@@ -1,6 +1,6 @@
-import { timingSafeEqual } from "crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { getSupabaseAdmin } from "@/lib/supabase-server";
+import { hasGuideSecret } from "@/lib/guideSecret";
 import { generatePublicId } from "@/lib/id";
 import { makeCabinetId, type CabinetInstance } from "@/lib/projects";
 import { PROJECT_FILES_BUCKET, storagePath, type ImportEntry } from "@/lib/importFolder";
@@ -44,14 +44,6 @@ interface BuildFile {
   modified?: string;
 }
 
-function authorised(req: NextRequest): boolean {
-  const secret = process.env.GUIDE_BUILD_SECRET;
-  const header = req.headers.get("authorization") ?? "";
-  if (!secret || !header.startsWith("Bearer ")) return false;
-  const a = Buffer.from(header.slice("Bearer ".length));
-  const b = Buffer.from(secret);
-  return a.length === b.length && timingSafeEqual(a, b);
-}
 
 const CONTENT_TYPES: Record<string, string> = {
   jpg: "image/jpeg",
@@ -111,7 +103,7 @@ async function upload(path: string, data: Blob): Promise<string> {
 }
 
 export async function POST(req: NextRequest) {
-  if (!authorised(req)) {
+  if (!hasGuideSecret(req)) {
     return NextResponse.json({ error: "Not authorised." }, { status: 401 });
   }
 
@@ -154,7 +146,9 @@ export async function POST(req: NextRequest) {
           published: project.published,
           previewPath,
           editPath: `/admin/projects/${encodeURIComponent(order)}`,
-          customerPath: `/project/${encodeURIComponent(order)}`,
+          // A hand-made guide answers to its order number; an automatic one
+          // only to its private id (see app/project/[projectId]/page.tsx)
+          customerPath: `/project/${encodeURIComponent(kept ? order : project.id)}`,
         },
       });
 
@@ -204,7 +198,7 @@ export async function POST(req: NextRequest) {
       ? await db.from("assembly_projects").update(row).eq("project_id", order).select("id, published").single()
       : await db
           .from("assembly_projects")
-          .insert({ ...row, id: generatePublicId(order), project_id: order, published: false, created_at: builtAt })
+          .insert({ ...row, id: generatePublicId(order, 16), project_id: order, published: false, created_at: builtAt })
           .select("id, published")
           .single();
     if (saved.error) throw new Error(saved.error.message);

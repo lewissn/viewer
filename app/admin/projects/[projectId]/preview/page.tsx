@@ -35,6 +35,7 @@ export default async function ProjectPreviewPage({ params }: PageProps) {
     cabinets: data.cabinets ?? [],
     createdAt: data.created_at,
     updatedAt: data.updated_at,
+    linkPath: `/admin/projects/${encodeURIComponent(data.project_id)}/preview`,
   };
 
   return <ProjectClient project={project} />;

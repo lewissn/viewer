@@ -86,8 +86,8 @@ export default function ProjectClient({ project }: Props) {
   // Build project-specific nav sections
   const navSections = useMemo(
     () =>
-      buildProjectNavigation(project.projectId, project.cabinets),
-    [project.projectId, project.cabinets]
+      buildProjectNavigation(project.linkPath ?? `/project/${project.projectId}`, project.cabinets),
+    [project.linkPath, project.projectId, project.cabinets]
   );
 
   // Load cabinet model when selection changes

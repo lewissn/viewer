@@ -103,6 +103,12 @@ export interface Project {
   cabinets: CabinetInstance[];
   createdAt: string;
   updatedAt: string;
+  /**
+   * The address the page was opened at, for its own links: the private link
+   * "/project/<id>", "/project/<order>" for a guide made by hand, or the
+   * staff preview. Defaults to "/project/<order>".
+   */
+  linkPath?: string;
 }
 
 /** Display label for a cabinet instance (handles duplicates) */
