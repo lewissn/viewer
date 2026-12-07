@@ -215,6 +215,32 @@ function pathClear(
   // panel in a groove, or when the guide already moves the part that way (a
   // divider slid along its housings).
   const engaged = pin !== null || AXES.every((a) => o0[a] > tol.contact);
+
+  // A thin panel sunk into B's groove (a back in a side, top or bottom) can
+  // slide along the groove, but not out through the groove's wall: leaving
+  // along its own thickness is only possible where B stops level with it (a
+  // rebate on B's edge). Without this a back grooved in all round would come
+  // straight out of the closed carcass from behind.
+  if (A.thin && pin === null && engaged) {
+    let t: Axis = 0;
+    for (const a of AXES) if (extent(A.box, a) < extent(A.box, t)) t = a;
+    const len = Math.hypot(d[0], d[1], d[2]);
+    if (len > 0 && Math.abs(d[t]) / len > 0.3) {
+      const closed =
+        d[t] > 0
+          ? B.box.max[t] > A.box.max[t] + tol.contact
+          : B.box.min[t] < A.box.min[t] - tol.contact;
+      if (closed) return false;
+    }
+    // Sliding along the groove's length (grooves are cut through, end to
+    // end) never passes through B, even where the panel's far edge already
+    // runs past B's end into another panel's groove.
+    const others = AXES.filter((a) => a !== t);
+    const depth = o0[others[0]] <= o0[others[1]] ? others[0] : others[1];
+    const g = others.find((a) => a !== depth)!;
+    if (len > 0 && Math.abs(d[g]) / len > 0.95) return true;
+  }
+
   if (engaged) {
     let p: Axis = pin ?? 0;
     if (pin === null) for (const a of AXES) if (o0[a] < o0[p]) p = a;

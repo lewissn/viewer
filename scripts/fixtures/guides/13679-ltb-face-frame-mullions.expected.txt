@@ -1,0 +1,35 @@
+   1. [Bottom×1, Plinth×1]  Connect the bottom and plinth panels.
+        + 4× Rafix Cam — Bottom, underside
+        + 6× Rafix Cam — Plinth 1 [1], back face
+        + 1× Rafix Pin — Plinth 1 [1], right edge
+        + 1× Rafix Pin — Plinth 1 [1], left edge
+        + 6× Rafix Pin — Bottom, top face
+        + 6× Rafix Pin — Bottom, underside
+        ? Before fitting: legs
+   2. [Vertical Division×2, Face Frame - Divider×2]  Connect the 2 dividers to the bottom panel, with their face frame pieces attached.
+        + 9× Rafix Cam — Vertical Division [1], both faces
+        + 9× Rafix Cam — Vertical Division [2], both faces
+        + 12× Shelf Pin — Vertical Division [2], both faces
+        + 12× Shelf Pin — Vertical Division [1], both faces
+        + 8× Rafix Pin — Bookcase FF [1], back face
+   3. [Top×1, Face Frame - Top×1]  Attach the top panel over the 2 dividers, with its face frame piece attached.
+        + 10× Rafix Cam — Top, top face
+        + 6× Rafix Pin — Bookcase FF [1], back face
+        + 4× Rafix Pin — Top, underside
+   4. [Left Side×1, Right Side×1, Face Frame - Left×1, Face Frame - Right×1]  Attach the left and right sides, with their face frame pieces attached.
+        + 5× Rafix Cam — Right Side, inside face
+        + 5× Rafix Cam — Left Side, inside face
+        + 6× Shelf Pin — Right Side, inside face
+        + 6× Shelf Pin — Left Side, inside face
+        + 8× Rafix Pin — Right Side, left face
+        + 2× Rafix Pin — Left Side, right face
+        + 8× Rafix Pin — Bookcase FF [1], back face
+   5. [Back×3]  Secure the back panels to square the cabinet.
+        + 12× Right Angle Screws — Back, back face
+        + 2× Rafix Pin — Back, front face
+        + 4× Rafix Pin — Back, back edge
+   6. [Rear Brace×2]  Fit the wall bars behind the back.
+        + 8× Rafix Cam — Double-Back [1], front face
+   7. [Shelf×9]  Insert the shelves.
+   8. [Counter Top×1]  Place the counter top to finish.
+13679-ltb-face-frame-mullions      steps= 8  issues=0  hidden=0

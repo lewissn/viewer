@@ -1,0 +1,27 @@
+   1. [Bottom×1]  Position the bottom panel.
+        + 8× Rafix Pin — Bottom, top face
+   2. [Vertical Division×2]  Connect the 2 dividers to the bottom panel.
+        + 4× Rafix Cam — Vertical Division [1], both faces
+        + 4× Rafix Cam — Vertical Division [2], both faces
+        + 16× Shelf Pin — Vertical Division [2], both faces
+        + 16× Shelf Pin — Vertical Division [1], both faces
+   3. [Top×1]  Attach the top panel over the 2 dividers to complete the inner structure.
+        + 4× Rafix Cam — Top, underside
+        + 4× Rafix Pin — Top, underside
+   4. [Back×3]  Slide the back panels into their grooves.
+        + 16× Right Angle Screws — Back, back face
+        + 2× Anti-Tilt Bracket — Back, back face
+        + 2× Rafix Pin — Back, back edge
+        ? Before fitting
+   5. [Left Side×1, Right Side×1]  Attach the left and right sides.
+        + 2× Rafix Cam — Left Side, inside face
+        + 2× Rafix Cam — Right Side, inside face
+        + 8× Shelf Pin — Right Side, inside face
+        + 8× Shelf Pin — Left Side, inside face
+        + 4× Rafix Pin — Right Side, left face
+        + 2× Rafix Pin — Left Side, right face
+   6. [Rear Brace×1]  Fit the wall bar behind the back.
+        + 4× Rafix Cam — Double-Back [1], front face
+   7. [Shelf×12]  Insert the shelves.
+        ? Fixing to the wall
+13669-ttb-grooved-back             steps= 7  issues=0  hidden=0

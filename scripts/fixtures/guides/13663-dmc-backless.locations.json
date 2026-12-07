@@ -1,0 +1,70 @@
+{
+ "Door 1 (Double) [1] 7": {
+  "part": "Bottom",
+  "face": "top face",
+  "label": "Rafix Cam"
+ },
+ "Door 1 (Double) [1] 8": {
+  "part": "Bottom",
+  "face": "top face",
+  "label": "Rafix Cam"
+ },
+ "Door 1 (Double) [1] 9": {
+  "part": "Bottom",
+  "face": "top face",
+  "label": "Rafix Cam"
+ },
+ "Door 1 (Double) [1] 10": {
+  "part": "Top",
+  "face": "underside",
+  "label": "Rafix Cam"
+ },
+ "Door 1 (Double) [1] 11": {
+  "part": "Bottom",
+  "face": "top face",
+  "label": "Rafix Cam"
+ },
+ "Door 1 (Double) [1] 12": {
+  "part": "Top",
+  "face": "underside",
+  "label": "Rafix Cam"
+ },
+ "Door 1 (Double) [1] 13": {
+  "part": "Top",
+  "face": "underside",
+  "label": "Rafix Cam"
+ },
+ "Door 1 (Double) [1] 14": {
+  "part": "Top",
+  "face": "underside",
+  "label": "Rafix Cam"
+ },
+ "Door 1 (Double) [1] 15": {
+  "part": "Right Side",
+  "face": "inside face"
+ },
+ "Door 1 (Double) [1] 16": {
+  "part": "Left Side",
+  "face": "inside face"
+ },
+ "Door 1 (Double) [1] 17": {
+  "part": "Right Side",
+  "face": "inside face",
+  "label": "Hinge"
+ },
+ "Door 1 (Double) [1] 18": {
+  "part": "Left Side",
+  "face": "inside face",
+  "label": "Hinge"
+ },
+ "Door 1 (Double) [1] 19": {
+  "part": "Right Side",
+  "face": "inside face",
+  "label": "Hinge"
+ },
+ "Door 1 (Double) [1] 20": {
+  "part": "Left Side",
+  "face": "inside face",
+  "label": "Hinge"
+ }
+}

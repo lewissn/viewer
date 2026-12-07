@@ -1,0 +1,38 @@
+   1. [Drawer Box - Left×6, Drawer Box - Right×6, Drawer Box - Back×6, Drawer Box - Bottom×6, Drawer×6] (assembleFirst)  Assemble this drawer first. Repeat for any other drawers in the same way.
+        + 4× Rafix Cam — Back UM-D [1]_1, back face
+        + 2× Rafix Cam — Left Side UM-D [1]_1, left face
+        + 2× Rafix Cam — Right Side UM-D [1]_1, right face
+        + 2× Rafix Pin — Left Side UM-D [1]_1, right face
+        + 2× Rafix Pin — Right Side UM-D [1]_1, left face
+   2. [Bottom×1]  Position the bottom panel.
+   3. [Vertical Division×1]  Connect the divider to the bottom panel.
+        + 4× Rafix Cam — Vertical Division [1], both faces
+        + 2× Rafix Pin — Vertical Division [1], left edge
+        + 2× Rafix Pin — Vertical Division [1], right edge
+   4. [Left Side×1, Right Side×1]  Attach the left and right sides.
+        + 4× Rafix Cam — Right Side, inside face
+        + 4× Rafix Cam — Left Side, inside face
+        + 2× Rafix Pin — Left Side, right edge
+        + 2× Rafix Pin — Right Side, left edge
+        + 1× Rafix Pin — Right Side, left face
+   5. [Back×2]  Slide the back panels into their grooves.
+        + 8× Right Angle Screws — Back, back face
+        + 4× Panel Pin — Back, back face
+        + 1× Rafix Pin — Back, back edge
+        ? Before fitting
+   6. [Top×1]  Align and fix the top panel over the sides to close the structure.
+        + 7× Rafix Pin — Top, underside
+   7. [Rear Brace×1]  Fit the wall bar behind the back.
+        + 9× Rafix Cam — Wall Bar [1], front face
+   8. [Drawer Box - Left×6, Drawer Box - Right×6, Drawer Box - Back×6, Drawer Box - Bottom×6, Drawer×6] (insertAll)  Slide each assembled drawer into its opening in the cabinet.
+        + 4× Rafix Cam — Back UM-D [1]_1, back face
+        + 2× Rafix Cam — Left Side UM-D [1]_1, left face
+        + 2× Rafix Cam — Right Side UM-D [1]_1, right face
+        + 4× Rafix Cam — Back UM-D [2]_1, back face
+        + 2× Rafix Cam — Left Side UM-D [2]_1, left face
+        + 2× Rafix Cam — Right Side UM-D [2]_1, right face
+        + 2× Rafix Pin — Left Side UM-D [1]_1, right face
+        + 2× Rafix Pin — Right Side UM-D [1]_1, left face
+        + 2× Rafix Pin — Left Side UM-D [2]_1, right face
+        + 2× Rafix Pin — Right Side UM-D [2]_1, left face
+13208-mb-dxf-only                  steps= 8  issues=0  hidden=0

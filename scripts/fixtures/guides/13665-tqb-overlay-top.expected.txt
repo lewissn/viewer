@@ -1,0 +1,25 @@
+   1. [Bottom×1, Plinth×1]  Connect the bottom and plinth panels.
+        + 4× Rafix Cam — Bottom, underside
+        + 5× Rafix Cam — Plinth 1 [1], back face
+        + 2× Rafix Pin — Bottom, top face
+        + 3× Rafix Pin — Bottom, underside
+   2. [Vertical Division×1]  Connect the divider to the bottom panel.
+        + 4× Rafix Cam — Vertical Division [1], left face
+        + 1× Leg 100mm — Vertical Division [1], bottom edge
+   3. [Left Side×1, Right Side×1]  Attach the left and right sides.
+        + 2× Rafix Cam — Right Side, inside face
+        + 2× Rafix Cam — Left Side, inside face
+        + 5× Rafix Pin — Right Side, left face
+        + 2× Rafix Pin — Left Side, right face
+   4. [Top×1]  Align and fix the top panel over the sides to close the structure.
+        + 6× Rafix Pin — Top, underside
+   5. [Back×2]  Secure the back panels to square the cabinet.
+        + 22× Right Angle Screws — Back, back face
+        + 2× Anti-Tilt Bracket — Back, back face
+        + 1× Rafix Pin — Back, front face
+        + 2× Rafix Pin — Back, back edge
+   6. [Rear Brace×1]  Fit the wall bar behind the back.
+        + 4× Rafix Cam — Double-Back [1], front face
+   7. [Shelf×13]  Insert the shelves.
+        ? Fixing to the wall
+13665-tqb-overlay-top              steps= 7  issues=0  hidden=0

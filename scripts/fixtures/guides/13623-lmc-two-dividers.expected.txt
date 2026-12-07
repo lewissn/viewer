@@ -1,0 +1,35 @@
+   1. [Drawer Box - Left×1, Drawer Box - Right×1, Drawer Box - Back×1, Drawer Box - Bottom×1, Drawer×1] (assembleFirst)  Assemble this drawer first. Repeat for any other drawers in the same way.
+        + 4× Rafix Cam — Back UM-D (PTO) [1], back face
+        + 2× Rafix Cam — Left Side UM-D (PTO) [1], left face
+        + 2× Rafix Cam — Right Side UM-D (PTO) [1], right face
+        + 2× Rafix Pin — Left Side UM-D (PTO) [1], right face
+        + 2× Rafix Pin — Right Side UM-D (PTO) [1], left face
+   2. [Vertical Division - Centre×1]  Lay one divider front-edge-down to start the inner assembly, as the model shows.
+        + 6× Rafix Cam — Vertical Division [1], right face
+        + 2× Rafix Pin — Vertical Division [1], right face
+        + 2× Rafix Pin — Vertical Division [1], right edge
+        ? Before fitting: drawer runners
+   3. [Fixed Shelf - Centre×1]  Connect the fixed shelves between the dividers to it.
+        + 6× Rafix Cam — Fixed Shelf [1], underside
+   4. [Vertical Division - Outer×1]  Bring the other divider onto the free ends of the shelves.
+        + 6× Rafix Cam — Vertical Division [2], left face
+        + 2× Rafix Pin — Vertical Division [2], left face
+        + 2× Rafix Pin — Vertical Division [2], left edge
+   5. [Bottom×1]  Connect the bottom panel to the divider assembly.
+        + 12× Rafix Pin — Bottom, top face
+   6. [Left Side×1, Right Side×1]  Attach the left and right sides.
+        + 6× Rafix Cam — Right Side, inside face
+        + 6× Rafix Cam — Left Side, inside face
+   7. [Back×1]  Slide the back panel into its grooves.
+        + 16× Right Angle Screws — Back, back face
+        + 2× Rafix Pin — Back, front face
+        ? Before fitting
+   8. [Top×1]  Align and fix the top panel over the sides to close the structure.
+        + 12× Rafix Pin — Top, underside
+   9. [Drawer Box - Left×1, Drawer Box - Right×1, Drawer Box - Back×1, Drawer Box - Bottom×1, Drawer×1] (insertAll)  Slide each assembled drawer into its opening in the cabinet.
+        + 4× Rafix Cam — Back UM-D (PTO) [1], back face
+        + 2× Rafix Cam — Left Side UM-D (PTO) [1], left face
+        + 2× Rafix Cam — Right Side UM-D (PTO) [1], right face
+        + 2× Rafix Pin — Left Side UM-D (PTO) [1], right face
+        + 2× Rafix Pin — Right Side UM-D (PTO) [1], left face
+13623-lmc-two-dividers             steps= 9  issues=0  hidden=0

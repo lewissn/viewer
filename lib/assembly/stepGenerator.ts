@@ -16,9 +16,10 @@
  *   that frame comes first, then its infills and the plinths, then one side,
  *   the top and the other side.
  * - Face frames: early (cam access)
- * - Rear brace: after back
+ * - Wall bar (group "Rear Brace"): after back
  * - Overlay bottom (upper unit): base step after sides when flag set
- * - Overlay top: top step after back but before rear brace / wall bar when flag set
+ * - Overlay top: top step after the sides and before the back (its cams are
+ *   reached from inside), when flag set
  * - Structural back: a full-thickness back cammed onto the carcass goes on
  *   last, after the top, rather than sliding into grooves before it
  * - Drawers: separate step, not in carcass
@@ -240,7 +241,13 @@ export function generateSteps(
         if (has("Face Frame - Top")) topKeys.push("Face Frame - Top");
         if (has("Face Frame - Divider")) topKeys.push("Face Frame - Divider");
         if (has("Face Frame")) topKeys.push("Face Frame");
-        addStep(topKeys, "Attach the top panel to the left side.", {
+        // A front rail spans the sides like the top (or instead of it, under
+        // a worktop) and is cammed to them, so it goes on with the left side
+        topKeys.push("Front Rail");
+        const topCopy = hasTop
+          ? "Attach the top panel to the left side."
+          : "Attach the front rail to the left side.";
+        addStep(topKeys, topCopy, {
           usesFittings: true,
           helpers: [
             {
@@ -415,6 +422,9 @@ export function generateSteps(
 
     const dividerKeys: GroupKey[] = ["Vertical Division"];
     const topKeys: GroupKey[] = ["Top"];
+    // A front rail is cammed across the dividers and sides like the top
+    if (earlyTop) topKeys.push("Front Rail");
+    else dividerKeys.push("Front Rail");
 
     // UCB face frames belong to the top panel, so they follow it: onto the
     // early top step here, or onto the late overlay-top step when the top moves
@@ -640,16 +650,24 @@ export function generateSteps(
     // second step, when every divider is on the bench.
     const addSplitDividerSteps = () => {
       const centreCount = flags.centreDividerCount ?? 1;
-      const theCentre = centreCount === 1 ? "the centre divider" : `the ${centreCount} centre dividers`;
+      // With two dividers neither is in the middle: the model shows which one
+      // the build starts from
+      const pair = dividerCount === 2 && centreCount === 1;
+      const theCentre = pair
+        ? "one divider"
+        : centreCount === 1
+          ? "the centre divider"
+          : `the ${centreCount} centre dividers`;
       const outerCount = Math.max(1, dividerCount - centreCount);
       const theOuter = outerCount === 1 ? "the other divider" : `the other ${outerCount} dividers`;
+      const theShelves = pair ? "the fixed shelves between the dividers" : "the centre fixed shelves";
       const orientation: StepHelper = {
         title: "Divider orientation",
         content:
           "MDF dividers have a tenon (tongue) at the top and bottom — the flat side faces left unless your plans show otherwise. Pre-finished panels use Rafix cams only; check the label for orientation.",
       };
 
-      addStep(["Vertical Division - Centre"], `Lay ${theCentre} front-edge-down to start the inner assembly.`, {
+      addStep(["Vertical Division - Centre"], `Lay ${theCentre} front-edge-down to start the inner assembly${pair ? ", as the model shows" : ""}.`, {
         usesFittings: true,
         helpers: [
           {
@@ -659,14 +677,14 @@ export function generateSteps(
           orientation,
         ],
       });
-      addCentreShelfStep(`Connect the centre fixed shelves to ${theCentre}.`);
+      addCentreShelfStep(`Connect ${theShelves} to ${pair ? "it" : theCentre}.`);
       const outerKeys = dividerKeys.filter((k) => k !== "Vertical Division");
       const hasFF = outerKeys.some((k) => k.startsWith("Face Frame"));
       addStep(
         ["Vertical Division - Outer", ...outerKeys],
         hasFF
-          ? `Bring ${theOuter} onto the free ends of the centre shelves, with the dividers' face frame pieces attached.`
-          : `Bring ${theOuter} onto the free ends of the centre shelves.`,
+          ? `Bring ${theOuter} onto the free ends of the ${pair ? "" : "centre "}shelves, with the dividers' face frame pieces attached.`
+          : `Bring ${theOuter} onto the free ends of the ${pair ? "" : "centre "}shelves.`,
         {
           usesFittings: true,
           helpers: [
@@ -864,9 +882,11 @@ export function generateSteps(
     });
   };
 
-  if (!backFixedToCarcass) addBackStep();
-
-  // ── Overlay top (AFTER back, BEFORE rear brace / wall bar) ──
+  // ── Overlay top (after the sides, BEFORE the back) ──
+  // Its cams are tightened from inside the carcass, which the back closes off
+  // while the cabinet lies face-down, so the top goes on first and a grooved
+  // back slides in from the end its grooves are still open at (the validator
+  // checks there is one, and moves the back if not).
   if (topOverlaysSides) {
     const lateTopKeys: GroupKey[] = ["Top"];
     if (has("Face Frame - Top")) lateTopKeys.push("Face Frame - Top");
@@ -886,11 +906,8 @@ export function generateSteps(
         helpers: [
           {
             title: "Why this matters",
-            content: backFixedToCarcass
-              ? "On this unit, the top overlays the side panels, so it goes on once the sides are in place. The back is fitted after it to close the cabinet."
-              : has("Rear Brace")
-                ? "On this unit, the top overlays the side panels and is fixed last — after the sides and back are in place, but before the wall bar. Do not attempt to fit it earlier."
-                : "On this unit, the top overlays the side panels and is fixed last — after the sides and back are in place. Do not attempt to fit it earlier.",
+            content:
+              "On this unit, the top overlays the side panels, so it goes on once the sides are in place. Its fixings are tightened from inside the cabinet, so fit it before the back closes the cabinet off.",
           },
           {
             title: "Before tightening",
@@ -902,16 +919,21 @@ export function generateSteps(
     );
   }
 
-  // ── Structural back (AFTER the top, which it is cammed to) ──
-  if (backFixedToCarcass) addBackStep();
+  // ── Back (after an overlay top; a structural back is cammed to the top) ──
+  addBackStep();
 
-  // ── Rear brace (MUST be after Back) ──
+  // ── Wall bar (group "Rear Brace"; MUST be after Back) ──
   if (has("Rear Brace")) {
-    addStep(
-      ["Rear Brace"],
-      "Fit the rear brace after the back panels are installed.",
-      { usesFittings: true }
-    );
+    addStep(["Rear Brace"], "Fit the wall bar behind the back.", {
+      usesFittings: true,
+      helpers: [
+        {
+          title: "Before tightening",
+          content:
+            "The wall bar may be labelled \"Double-Back\". Sit it behind the back between the sides, then turn its cams through the holes in its outer face.",
+        },
+      ],
+    });
   }
 
   // ── End panel (dresses the outside of a side, on the finished carcass) ──
@@ -949,6 +971,24 @@ export function generateSteps(
     ],
   });
 
+  // ── Counter top (before the drawers: its screws go up through the top
+  // from inside, which a drawer box blocks) ──
+  addStep(["Counter Top"], drawerKeys.length > 0 ? "Fix the counter top on, before the drawers go in." : "Place the counter top to finish.", {
+    usesFittings: true,
+    helpers: [
+      {
+        title: "Before tightening",
+        content:
+          "Insert wooden dowels into the holes on top for alignment, then fix using 30mm screws through the pre-drilled holes inside the unit.",
+      },
+      {
+        title: "Common mistakes",
+        content:
+          "Gaps between the countertop and carcass — loosen the screw, press the joint closed, then re-tighten.",
+      },
+    ],
+  });
+
   // ── DRAWER INSERT (drawers slide in at end; they were hidden during carcass) ──
   if (drawerKeys.length > 0) {
     addStepWithMeta(
@@ -971,23 +1011,6 @@ export function generateSteps(
       }
     );
   }
-
-  // ── Counter top ──
-  addStep(["Counter Top"], "Place the counter top to finish.", {
-    usesFittings: true,
-    helpers: [
-      {
-        title: "Before tightening",
-        content:
-          "Insert wooden dowels into the holes on top for alignment, then fix using 30mm screws through the pre-drilled holes inside the unit.",
-      },
-      {
-        title: "Common mistakes",
-        content:
-          "Gaps between the countertop and carcass — loosen the screw, press the joint closed, then re-tighten.",
-      },
-    ],
-  });
 
   // ── Fillers ──
   const fillerKeys: GroupKey[] = [];

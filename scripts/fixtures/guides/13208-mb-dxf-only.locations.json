@@ -1,0 +1,503 @@
+{
+ "Wall Bar [1] 733": {
+  "part": "Right Side",
+  "face": "inside face",
+  "label": "Rafix Cam"
+ },
+ "Wall Bar [1] 734": {
+  "part": "Right Side",
+  "face": "inside face",
+  "label": "Rafix Cam"
+ },
+ "Wall Bar [1] 735": {
+  "part": "Right Side",
+  "face": "inside face",
+  "label": "Rafix Cam"
+ },
+ "Wall Bar [1] 736": {
+  "part": "Right Side",
+  "face": "inside face",
+  "label": "Rafix Cam"
+ },
+ "Wall Bar [1] 737": {
+  "part": "Back",
+  "face": "back face",
+  "label": "Right Angle Screws"
+ },
+ "Wall Bar [1] 738": {
+  "part": "Back",
+  "face": "back face",
+  "label": "Right Angle Screws"
+ },
+ "Wall Bar [1] 739": {
+  "part": "Back",
+  "face": "back face",
+  "label": "Right Angle Screws"
+ },
+ "Wall Bar [1] 740": {
+  "part": "Back",
+  "face": "back face",
+  "label": "Right Angle Screws"
+ },
+ "Wall Bar [1] 741": {
+  "part": "Back",
+  "face": "back face",
+  "label": "Right Angle Screws"
+ },
+ "Wall Bar [1] 742": {
+  "part": "Back",
+  "face": "back face",
+  "label": "Right Angle Screws"
+ },
+ "Wall Bar [1] 743": {
+  "part": "Back",
+  "face": "back face",
+  "label": "Right Angle Screws"
+ },
+ "Wall Bar [1] 744": {
+  "part": "Back",
+  "face": "back face",
+  "label": "Right Angle Screws"
+ },
+ "Wall Bar [1] 745": {
+  "part": "Back",
+  "face": "back face",
+  "label": "Panel Pin"
+ },
+ "Wall Bar [1] 746": {
+  "part": "Back",
+  "face": "back face",
+  "label": "Panel Pin"
+ },
+ "Wall Bar [1] 747": {
+  "part": "Back",
+  "face": "back face",
+  "label": "Panel Pin"
+ },
+ "Wall Bar [1] 748": {
+  "part": "Back",
+  "face": "back face",
+  "label": "Panel Pin"
+ },
+ "Wall Bar [1] 749": {
+  "part": "Left Side",
+  "face": "inside face",
+  "label": "Rafix Cam"
+ },
+ "Wall Bar [1] 750": {
+  "part": "Left Side",
+  "face": "inside face",
+  "label": "Rafix Cam"
+ },
+ "Wall Bar [1] 751": {
+  "part": "Left Side",
+  "face": "inside face",
+  "label": "Rafix Cam"
+ },
+ "Wall Bar [1] 752": {
+  "part": "Left Side",
+  "face": "inside face",
+  "label": "Rafix Cam"
+ },
+ "Wall Bar [1] 753": {
+  "part": "Vertical Division [1]",
+  "face": "both faces",
+  "label": "Rafix Cam"
+ },
+ "Wall Bar [1] 754": {
+  "part": "Vertical Division [1]",
+  "face": "both faces",
+  "label": "Rafix Cam"
+ },
+ "Wall Bar [1] 755": {
+  "part": "Vertical Division [1]",
+  "face": "both faces",
+  "label": "Rafix Cam"
+ },
+ "Wall Bar [1] 756": {
+  "part": "Vertical Division [1]",
+  "face": "both faces",
+  "label": "Rafix Cam"
+ },
+ "Wall Bar [1] 757": {
+  "part": "Vertical Division [1]",
+  "face": "both faces"
+ },
+ "Wall Bar [1] 758": {
+  "part": "Vertical Division [1]",
+  "face": "both faces"
+ },
+ "Wall Bar [1] 759": {
+  "part": "Vertical Division [1]",
+  "face": "both faces"
+ },
+ "Wall Bar [1] 760": {
+  "part": "Vertical Division [1]",
+  "face": "both faces"
+ },
+ "Wall Bar [1] 761": {
+  "part": "Vertical Division [1]",
+  "face": "both faces"
+ },
+ "Wall Bar [1] 762": {
+  "part": "Vertical Division [1]",
+  "face": "both faces"
+ },
+ "Wall Bar [1] 763": {
+  "part": "Vertical Division [1]",
+  "face": "both faces"
+ },
+ "Wall Bar [1] 764": {
+  "part": "Vertical Division [1]",
+  "face": "both faces"
+ },
+ "Wall Bar [1] 765": {
+  "part": "Vertical Division [1]",
+  "face": "both faces"
+ },
+ "Wall Bar [1] 766": {
+  "part": "Vertical Division [1]",
+  "face": "both faces"
+ },
+ "Wall Bar [1] 767": {
+  "part": "Vertical Division [1]",
+  "face": "both faces"
+ },
+ "Wall Bar [1] 768": {
+  "part": "Vertical Division [1]",
+  "face": "both faces"
+ },
+ "Wall Bar [1] 769": {
+  "part": "Vertical Division [1]",
+  "face": "both faces"
+ },
+ "Wall Bar [1] 770": {
+  "part": "Vertical Division [1]",
+  "face": "both faces"
+ },
+ "Wall Bar [1] 771": {
+  "part": "Vertical Division [1]",
+  "face": "both faces"
+ },
+ "Wall Bar [1] 772": {
+  "part": "Vertical Division [1]",
+  "face": "both faces"
+ },
+ "Wall Bar [1] 773": {
+  "part": "Vertical Division [1]",
+  "face": "both faces"
+ },
+ "Wall Bar [1] 774": {
+  "part": "Vertical Division [1]",
+  "face": "both faces"
+ },
+ "Wall Bar [1] 775": {
+  "part": "Vertical Division [1]",
+  "face": "both faces"
+ },
+ "Wall Bar [1] 776": {
+  "part": "Vertical Division [1]",
+  "face": "both faces"
+ },
+ "Wall Bar [1] 777": {
+  "part": "Vertical Division [1]",
+  "face": "both faces"
+ },
+ "Wall Bar [1] 778": {
+  "part": "Vertical Division [1]",
+  "face": "both faces"
+ },
+ "Wall Bar [1] 779": {
+  "part": "Vertical Division [1]",
+  "face": "both faces"
+ },
+ "Wall Bar [1] 780": {
+  "part": "Vertical Division [1]",
+  "face": "both faces"
+ },
+ "Wall Bar [1] 781": {
+  "part": "Back UM-D [1]_1",
+  "face": "back face",
+  "label": "Rafix Cam"
+ },
+ "Wall Bar [1] 782": {
+  "part": "Back UM-D [1]_1",
+  "face": "back face",
+  "label": "Rafix Cam"
+ },
+ "Wall Bar [1] 783": {
+  "part": "Back UM-D [1]_1",
+  "face": "back face",
+  "label": "Rafix Cam"
+ },
+ "Wall Bar [1] 784": {
+  "part": "Back UM-D [1]_1",
+  "face": "back face",
+  "label": "Rafix Cam"
+ },
+ "Wall Bar [1] 785": {
+  "part": "Left Side UM-D [1]_1",
+  "face": "left face",
+  "label": "Rafix Cam"
+ },
+ "Wall Bar [1] 786": {
+  "part": "Left Side UM-D [1]_1",
+  "face": "left face",
+  "label": "Rafix Cam"
+ },
+ "Wall Bar [1] 787": {
+  "part": "Right Side UM-D [1]_1",
+  "face": "right face",
+  "label": "Rafix Cam"
+ },
+ "Wall Bar [1] 788": {
+  "part": "Right Side UM-D [1]_1",
+  "face": "right face",
+  "label": "Rafix Cam"
+ },
+ "Wall Bar [1] 789": {
+  "part": "Back UM-D [1]_6",
+  "face": "back face",
+  "label": "Rafix Cam"
+ },
+ "Wall Bar [1] 790": {
+  "part": "Back UM-D [1]_6",
+  "face": "back face",
+  "label": "Rafix Cam"
+ },
+ "Wall Bar [1] 791": {
+  "part": "Back UM-D [1]_6",
+  "face": "back face",
+  "label": "Rafix Cam"
+ },
+ "Wall Bar [1] 792": {
+  "part": "Back UM-D [1]_6",
+  "face": "back face",
+  "label": "Rafix Cam"
+ },
+ "Wall Bar [1] 793": {
+  "part": "Left Side UM-D [1]_5",
+  "face": "left face",
+  "label": "Rafix Cam"
+ },
+ "Wall Bar [1] 794": {
+  "part": "Left Side UM-D [1]_5",
+  "face": "left face",
+  "label": "Rafix Cam"
+ },
+ "Wall Bar [1] 795": {
+  "part": "Right Side UM-D [1]_5",
+  "face": "right face",
+  "label": "Rafix Cam"
+ },
+ "Wall Bar [1] 796": {
+  "part": "Right Side UM-D [1]_5",
+  "face": "right face",
+  "label": "Rafix Cam"
+ },
+ "Wall Bar [1] 797": {
+  "part": "Back UM-D [1]_11",
+  "face": "back face",
+  "label": "Rafix Cam"
+ },
+ "Wall Bar [1] 798": {
+  "part": "Back UM-D [1]_11",
+  "face": "back face",
+  "label": "Rafix Cam"
+ },
+ "Wall Bar [1] 799": {
+  "part": "Back UM-D [1]_11",
+  "face": "back face",
+  "label": "Rafix Cam"
+ },
+ "Wall Bar [1] 800": {
+  "part": "Back UM-D [1]_11",
+  "face": "back face",
+  "label": "Rafix Cam"
+ },
+ "Wall Bar [1] 801": {
+  "part": "Left Side UM-D [1]_9",
+  "face": "left face",
+  "label": "Rafix Cam"
+ },
+ "Wall Bar [1] 802": {
+  "part": "Left Side UM-D [1]_9",
+  "face": "left face",
+  "label": "Rafix Cam"
+ },
+ "Wall Bar [1] 803": {
+  "part": "Right Side UM-D [1]_9",
+  "face": "right face",
+  "label": "Rafix Cam"
+ },
+ "Wall Bar [1] 804": {
+  "part": "Right Side UM-D [1]_9",
+  "face": "right face",
+  "label": "Rafix Cam"
+ },
+ "Wall Bar [1] 805": {
+  "part": "Back UM-D [2]_1",
+  "face": "back face",
+  "label": "Rafix Cam"
+ },
+ "Wall Bar [1] 806": {
+  "part": "Back UM-D [2]_1",
+  "face": "back face",
+  "label": "Rafix Cam"
+ },
+ "Wall Bar [1] 807": {
+  "part": "Back UM-D [2]_1",
+  "face": "back face",
+  "label": "Rafix Cam"
+ },
+ "Wall Bar [1] 808": {
+  "part": "Back UM-D [2]_1",
+  "face": "back face",
+  "label": "Rafix Cam"
+ },
+ "Wall Bar [1] 809": {
+  "part": "Left Side UM-D [2]_1",
+  "face": "left face",
+  "label": "Rafix Cam"
+ },
+ "Wall Bar [1] 810": {
+  "part": "Left Side UM-D [2]_1",
+  "face": "left face",
+  "label": "Rafix Cam"
+ },
+ "Wall Bar [1] 811": {
+  "part": "Right Side UM-D [2]_1",
+  "face": "right face",
+  "label": "Rafix Cam"
+ },
+ "Wall Bar [1] 812": {
+  "part": "Right Side UM-D [2]_1",
+  "face": "right face",
+  "label": "Rafix Cam"
+ },
+ "Wall Bar [1] 813": {
+  "part": "Back UM-D [2]_6",
+  "face": "back face",
+  "label": "Rafix Cam"
+ },
+ "Wall Bar [1] 814": {
+  "part": "Back UM-D [2]_6",
+  "face": "back face",
+  "label": "Rafix Cam"
+ },
+ "Wall Bar [1] 815": {
+  "part": "Back UM-D [2]_6",
+  "face": "back face",
+  "label": "Rafix Cam"
+ },
+ "Wall Bar [1] 816": {
+  "part": "Back UM-D [2]_6",
+  "face": "back face",
+  "label": "Rafix Cam"
+ },
+ "Wall Bar [1] 817": {
+  "part": "Left Side UM-D [2]_5",
+  "face": "left face",
+  "label": "Rafix Cam"
+ },
+ "Wall Bar [1] 818": {
+  "part": "Left Side UM-D [2]_5",
+  "face": "left face",
+  "label": "Rafix Cam"
+ },
+ "Wall Bar [1] 819": {
+  "part": "Right Side UM-D [2]_5",
+  "face": "right face",
+  "label": "Rafix Cam"
+ },
+ "Wall Bar [1] 820": {
+  "part": "Right Side UM-D [2]_5",
+  "face": "right face",
+  "label": "Rafix Cam"
+ },
+ "Wall Bar [1] 821": {
+  "part": "Back UM-D [2]_11",
+  "face": "back face",
+  "label": "Rafix Cam"
+ },
+ "Wall Bar [1] 822": {
+  "part": "Back UM-D [2]_11",
+  "face": "back face",
+  "label": "Rafix Cam"
+ },
+ "Wall Bar [1] 823": {
+  "part": "Back UM-D [2]_11",
+  "face": "back face",
+  "label": "Rafix Cam"
+ },
+ "Wall Bar [1] 824": {
+  "part": "Back UM-D [2]_11",
+  "face": "back face",
+  "label": "Rafix Cam"
+ },
+ "Wall Bar [1] 825": {
+  "part": "Left Side UM-D [2]_9",
+  "face": "left face",
+  "label": "Rafix Cam"
+ },
+ "Wall Bar [1] 826": {
+  "part": "Left Side UM-D [2]_9",
+  "face": "left face",
+  "label": "Rafix Cam"
+ },
+ "Wall Bar [1] 827": {
+  "part": "Right Side UM-D [2]_9",
+  "face": "right face",
+  "label": "Rafix Cam"
+ },
+ "Wall Bar [1] 828": {
+  "part": "Right Side UM-D [2]_9",
+  "face": "right face",
+  "label": "Rafix Cam"
+ },
+ "Wall Bar [1] 829": {
+  "part": "Wall Bar [1]",
+  "face": "front face",
+  "label": "Rafix Cam"
+ },
+ "Wall Bar [1] 830": {
+  "part": "Wall Bar [1]",
+  "face": "front face",
+  "label": "Rafix Cam"
+ },
+ "Wall Bar [1] 831": {
+  "part": "Wall Bar [1]",
+  "face": "front face",
+  "label": "Rafix Cam"
+ },
+ "Wall Bar [1] 832": {
+  "part": "Wall Bar [1]",
+  "face": "front face",
+  "label": "Rafix Cam"
+ },
+ "Wall Bar [1] 833": {
+  "part": "Wall Bar [1]",
+  "face": "front face",
+  "label": "Rafix Cam"
+ },
+ "Wall Bar [1] 834": {
+  "part": "Wall Bar [1]",
+  "face": "front face",
+  "label": "Rafix Cam"
+ },
+ "Wall Bar [1] 835": {
+  "part": "Wall Bar [1]",
+  "face": "front face",
+  "label": "Rafix Cam"
+ },
+ "Wall Bar [1] 836": {
+  "part": "Wall Bar [1]",
+  "face": "front face",
+  "label": "Rafix Cam"
+ },
+ "Wall Bar [1] 837": {
+  "part": "Wall Bar [1]",
+  "face": "front face",
+  "label": "Rafix Cam"
+ }
+}

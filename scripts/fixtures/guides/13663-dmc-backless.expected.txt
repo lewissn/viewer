@@ -1,0 +1,13 @@
+   1. [Bottom×1, Left Side×1]  Secure the bottom panel to the left side.
+        + 4× Rafix Cam — Bottom, top face
+        + 2× Hinge plate — Left Side, inside face
+        + 4× Rafix Pin — Left Side, right face
+   2. [Top×1]  Attach the top panel to the left side.
+        + 4× Rafix Cam — Top, underside
+   3. [Right Side×1]  Attach the right side to complete the carcass frame.
+        + 2× Hinge plate — Right Side, inside face
+        + 4× Rafix Pin — Right Side, left face
+   4. [Door×2]  Fit the doors to the carcass.
+        + 4× Hinge — Doors, clip onto their plates
+        ? Hanging the cabinet
+13663-dmc-backless                 steps= 4  issues=0  hidden=0

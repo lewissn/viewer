@@ -1,0 +1,27 @@
+   1. [Bottom×1, Plinth×2]  Connect the bottom and plinth panels.
+        + 6× Rafix Cam — Bottom, underside
+        + 8× Rafix Cam — Plinth 1 [1], back face
+        + 8× Rafix Cam — Rear Plinth [1], back face
+        + 9× Rafix Pin — Bottom, top face
+        + 16× Rafix Pin — Bottom, underside
+   2. [Vertical Division×3]  Connect the 3 dividers to the bottom panel.
+        + 6× Rafix Cam — Vertical Division [1], both faces
+        + 6× Rafix Cam — Vertical Division [2], both faces
+        + 6× Rafix Cam — Vertical Division [3], both faces
+        + 4× Shelf Pin — Vertical Division [3], both faces
+        + 4× Shelf Pin — Vertical Division [1], both faces
+        + 4× Shelf Pin — Vertical Division [2], both faces
+   3. [Left Side×1, Right Side×1]  Attach the left and right sides.
+        + 3× Rafix Cam — Right Side, inside face
+        + 3× Rafix Cam — Left Side, inside face
+        + 2× Shelf Pin — Right Side, inside face
+        + 2× Shelf Pin — Left Side, inside face
+        + 3× Rafix Pin — Right Side, left face
+        + 2× Rafix Pin — Left Side, right face
+   4. [Top×1]  Align and fix the top panel over the sides to close the structure.
+        + 15× Rafix Pin — Top, underside
+   5. [Back×2]  Secure the back panels to square the cabinet.
+        + 17× Right Angle Screws — Back, back face
+        + 1× Rafix Pin — Back, front face
+   6. [Shelf×4]  Insert the shelves.
+13676-lqb-overlay-top-plinths      steps= 6  issues=0  hidden=0

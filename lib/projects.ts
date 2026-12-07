@@ -1,5 +1,6 @@
 import type { ResolvedFitting } from "./fittings";
 import type { StepHelper } from "./assemblyGuides";
+import type { Readiness } from "./assembly/readiness";
 
 /**
  * Project & Cabinet Instance types for customer assembly guides.
@@ -37,7 +38,7 @@ export interface GuideOverrides {
   explodeOffsets?: Record<string, [number, number, number]>;
   /** Upper unit / dresser: bottom overlays sides, must be fitted AFTER sides */
   bottomOverlaysSides?: boolean;
-  /** Top overlays sides: top must be fitted LAST, after the back but before the wall bar */
+  /** Top overlays sides: fitted after the sides and before the back */
   topOverlaysSides?: boolean;
   /**
    * Structural back: full-thickness back cammed onto the carcass, fitted last
@@ -87,6 +88,11 @@ export interface CabinetInstance {
   fittingLocations?: Record<string, FittingLocation>;
   /** Optional per-cabinet guide overrides from admin */
   guideOverrides?: GuideOverrides;
+  /**
+   * Whether the guide could go to the customer as imported, and why not.
+   * Absent on cabinets imported before the check existed.
+   */
+  readiness?: Readiness;
 }
 
 export interface Project {
@@ -97,6 +103,12 @@ export interface Project {
   cabinets: CabinetInstance[];
   createdAt: string;
   updatedAt: string;
+  /**
+   * The address the page was opened at, for its own links: the private link
+   * "/project/<id>", "/project/<order>" for a guide made by hand, or the
+   * staff preview. Defaults to "/project/<order>".
+   */
+  linkPath?: string;
 }
 
 /** Display label for a cabinet instance (handles duplicates) */

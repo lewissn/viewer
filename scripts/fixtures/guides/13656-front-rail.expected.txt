@@ -1,0 +1,8 @@
+   1. [Bottom×1, Left Side×1]  Secure the bottom panel to the left side.
+   2. [Front Rail×1]  Attach the front rail to the left side.
+   3. [Fixed Shelf×1]  Fit the fixed shelf before closing the cabinet with the right side.
+   4. [Right Side×1]  Attach the right side to complete the carcass frame.
+   5. [Back×1]  Secure the back panel to square the cabinet.
+   6. [Door×1]  Fit the door to the carcass.
+        ? Fixing to the wall
+13656-front-rail                   steps= 6  issues=0  hidden=0

@@ -86,8 +86,8 @@ export default function ProjectClient({ project }: Props) {
   // Build project-specific nav sections
   const navSections = useMemo(
     () =>
-      buildProjectNavigation(project.projectId, project.cabinets),
-    [project.projectId, project.cabinets]
+      buildProjectNavigation(project.linkPath ?? `/project/${project.projectId}`, project.cabinets),
+    [project.linkPath, project.projectId, project.cabinets]
   );
 
   // Load cabinet model when selection changes
@@ -182,7 +182,8 @@ export default function ProjectClient({ project }: Props) {
             embeddedViewer,
             OV,
             cabinet.guideOverrides,
-            cabinet.fittingLocations
+            cabinet.fittingLocations,
+            cabinet.erpFittings
           );
           // Offer to resume if we have a valid saved step for this cabinet.
           try {
@@ -456,6 +457,8 @@ export default function ProjectClient({ project }: Props) {
   const cabinetTitle = activeCabinet?.cabinetName ?? project.projectName;
   const hasCabinet = !!activeCabinet?.modelFileUrl;
   const hasFittings = (activeCabinet?.erpFittings?.length ?? 0) > 0;
+  // Doors for a carcass the customer already has: a short card, no build steps
+  const doorsOnly = activeCabinet?.readiness?.status === "doors-only";
 
   // The model lies on its front for the carcass; say so where that starts
   const laysDown =
@@ -513,6 +516,13 @@ export default function ProjectClient({ project }: Props) {
                 </h2>
                 <p className="mt-1 text-[14px] text-[var(--muted)]">
                   {project.projectName}
+                </p>
+                <p className="mt-3 text-[12px] leading-snug text-[var(--muted)]">
+                  <span className="mr-1.5 inline-block rounded px-1.5 py-px text-[10px] font-semibold uppercase tracking-wider bg-[var(--accent)]/10 text-[var(--accent)]">
+                    Beta
+                  </span>
+                  These guides are generated from your cabinet&apos;s design. If a step doesn&apos;t
+                  look right, go by the model and let us know.
                 </p>
               </div>
 
@@ -687,7 +697,9 @@ export default function ProjectClient({ project }: Props) {
                       {cabinetTitle}
                     </h3>
 
-                    {state.cabinetSummary ? (
+                    {doorsOnly ? (
+                      <DoorsOnlyCard />
+                    ) : state.cabinetSummary ? (
                       <div className="space-y-3 mb-4">
                         {/* Build overview */}
                         {state.cabinetSummary.features.length > 0 && (
@@ -758,12 +770,14 @@ export default function ProjectClient({ project }: Props) {
                       >
                         Close
                       </button>
-                      <button
-                        onClick={handleNext}
-                        className="px-5 py-2 rounded-full bg-[var(--accent)] text-white text-[13px] font-medium hover:opacity-90 transition-colors active:scale-95"
-                      >
-                        Start Assembly
-                      </button>
+                      {!doorsOnly && (
+                        <button
+                          onClick={handleNext}
+                          className="px-5 py-2 rounded-full bg-[var(--accent)] text-white text-[13px] font-medium hover:opacity-90 transition-colors active:scale-95"
+                        >
+                          Start Assembly
+                        </button>
+                      )}
                     </div>
                   </>
                 )}
@@ -795,7 +809,7 @@ export default function ProjectClient({ project }: Props) {
                     {laysDown && (
                       <StepCallout title="Build it lying on its front">
                         Lay the panels front-edge-down on a soft surface, as the model shows. The
-                        cabinet stays this way until the back is in.
+                        cabinet stays this way until the box is closed and the back is in.
                       </StepCallout>
                     )}
                     {currentStepData.squareCheck && (
@@ -823,7 +837,7 @@ export default function ProjectClient({ project }: Props) {
                         <svg className="w-3 h-3 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                           <path strokeLinecap="round" strokeLinejoin="round" d="M11.42 15.17l-5.384-3.08A1.615 1.615 0 015 10.683V6.748a1.615 1.615 0 011.036-1.506l5.384-3.08a1.615 1.615 0 011.16 0l5.384 3.08A1.615 1.615 0 0119 6.748v3.935a1.615 1.615 0 01-1.036 1.506l-5.384 3.08a1.615 1.615 0 01-1.16 0z" />
                         </svg>
-                        Uses fittings listed in the sidebar.
+                        Uses fittings from your fittings list.
                       </p>
                     )}
 
@@ -969,6 +983,34 @@ const DRAWER_SUBSTEPS = [
   "Insert drawer",
   "Adjust alignment",
 ];
+
+/** Doors for a carcass the customer already has: hang them, no build */
+function DoorsOnlyCard() {
+  const steps = [
+    "Screw the hinge plates to the inside of your cabinet's sides, at the positions marked on the model.",
+    "Screw a hinge into each cup on the back of the doors.",
+    "Clip each door onto its plates, starting at the top hinge.",
+    "Adjust each hinge for an even 3 mm gap all round: the plate sets the height, and the two screws on the hinge set the side and depth.",
+  ];
+  return (
+    <div className="mb-4 space-y-2">
+      <p className="text-[13px] text-[var(--muted)] leading-snug">
+        These doors fit a cabinet you already have, so there&apos;s nothing to build. The fittings
+        list has the hinges and screws.
+      </p>
+      <ol className="space-y-1.5">
+        {steps.map((s, i) => (
+          <li key={i} className="flex gap-2 text-[13px] leading-snug text-[var(--foreground)]">
+            <span className="flex-shrink-0 w-5 h-5 rounded-full bg-[var(--accent)]/10 text-[var(--accent)] text-[11px] font-semibold flex items-center justify-center">
+              {i + 1}
+            </span>
+            <span>{s}</span>
+          </li>
+        ))}
+      </ol>
+    </div>
+  );
+}
 
 function DrawerSubSteps() {
   return (

@@ -152,7 +152,8 @@ export const NAVIGATION: NavSection[] = [
  * Keeps Fittings Guide and Need Help unchanged.
  */
 export function buildProjectNavigation(
-  projectId: string,
+  /** The project page's own address, e.g. "/project/13692-3f9c…" */
+  projectPath: string,
   cabinets: CabinetInstance[]
 ): NavSection[] {
   // Count occurrences of each cabinet name for display
@@ -166,7 +167,7 @@ export function buildProjectNavigation(
     .map((cab) => ({
       type: "link" as const,
       label: cabinetDisplayName(cab, nameCounts.get(cab.cabinetName) ?? 1),
-      href: `/project/${projectId}?cabinet=${cab.cabinetId}`,
+      href: `${projectPath}?cabinet=${cab.cabinetId}`,
     }));
 
   return [
