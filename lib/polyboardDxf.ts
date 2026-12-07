@@ -55,6 +55,12 @@ export interface DxfLeaf {
   faceCount: number;
   /** Layers of its faces = material names */
   layers: string[];
+  /**
+   * Its 3DFACEs in world space (3 or 4 corners; a triangle repeats its third
+   * corner), when read with { faces: true }: enough to draw the solid
+   * without the .3ds (see dxfModel.ts).
+   */
+  faces?: { layer: string; v: Vec3[] }[];
 }
 
 export interface DxfStructure {
@@ -225,20 +231,55 @@ function stripPrefix(name: string, prefix: string): string {
 }
 
 /**
- * @param projectName the "<Customer> - <order>" prefix PolyBoard puts on every
- *        block name; worked out from the first cabinet block if omitted.
+ * The "<project>." that starts every cabinet block's name. The project name
+ * can hold dots of its own — a checked design is saved as "… - v1.1" — so it
+ * is not simply everything up to the first dot:
+ * - the hint (the DXF's file name, which PolyBoard takes from the project)
+ *   when every cabinet block starts with it;
+ * - with more than one cabinet, what all their names share, up to a dot;
+ * - else up to the first dot that isn't inside a number like "1.1".
  */
-export function readPolyboardDxf(text: string, projectName?: string): DxfStructure {
+function projectPrefix(blockNames: string[], hint?: string): string {
+  if (hint && blockNames.every((b) => b.startsWith(`${hint}.`))) return `${hint}.`;
+  const distinct = [...new Set(blockNames)];
+  if (distinct.length > 1) {
+    let common = distinct[0];
+    for (const b of distinct) while (!b.startsWith(common)) common = common.slice(0, -1);
+    const dot = common.lastIndexOf(".");
+    if (dot > 0) return common.slice(0, dot + 1);
+  }
+  const name = distinct[0] ?? "";
+  for (let i = 0; i < name.length; i++) {
+    if (name[i] !== ".") continue;
+    if (/\d/.test(name[i - 1] ?? "") && /\d/.test(name[i + 1] ?? "")) continue;
+    return name.slice(0, i + 1);
+  }
+  return name.slice(0, name.indexOf(".") + 1);
+}
+
+/**
+ * @param projectName the "<Customer> - <order>" prefix PolyBoard puts on every
+ *        block name. Taken as given when every cabinet block starts with it
+ *        (pass the DXF's file name), else worked out from the block names.
+ */
+export function readPolyboardDxf(
+  text: string,
+  projectName?: string,
+  options: { faces?: boolean } = {}
+): DxfStructure {
   const { blocks, top } = parse(text);
   const warnings: string[] = [];
   const leaves: DxfLeaf[] = [];
   const cabinets: DxfStructure["cabinets"] = [];
   const copies = new Map<string, number>();
 
+  const prefix = projectPrefix(
+    top.filter((t) => blocks.has(t.block)).map((t) => t.block),
+    projectName
+  );
   for (const cabIns of top) {
     const cabBlock = blocks.get(cabIns.block);
     if (!cabBlock) continue;
-    const prefix = projectName !== undefined ? projectName + "." : cabIns.block.slice(0, cabIns.block.indexOf(".") + 1);
     const cabinet = stripPrefix(cabIns.block, prefix);
     const copy = copies.get(cabinet) ?? 0;
     copies.set(cabinet, copy + 1);
@@ -266,6 +307,7 @@ export function readPolyboardDxf(text: string, projectName?: string): DxfStructu
             min, max, localMin, localMax,
             faceCount: b.faces.length,
             layers: [...new Set(b.faces.map((f) => f.layer))],
+            ...(options.faces ? { faces: b.faces.map((f) => ({ layer: f.layer, v: f.v.map(xf) })) } : {}),
           });
         }
         for (const ins of b.inserts) {

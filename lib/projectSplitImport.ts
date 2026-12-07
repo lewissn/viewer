@@ -9,8 +9,11 @@
  *
  * With the project's 3D DXF export beside the .3ds, the cabinets, their
  * PolyBoard names and which fitting belongs to which cabinet come from the
- * DXF; without it (or when it doesn't line up with the .3ds) they are worked
- * out from how PolyBoard writes the .3ds.
+ * DXF. When there is no .3ds, or it is from another revision than the DXF
+ * (the DXF is re-exported when a design is checked, the .3ds often isn't),
+ * the model itself is drawn from the DXF (dxfModel.ts), in plain colours.
+ * Only with no DXF are the cabinets worked out from how PolyBoard writes the
+ * .3ds.
  */
 
 import { materialTextures, read3ds, write3ds, type ThreeDsFile } from "./threeDs";
@@ -28,7 +31,8 @@ import {
   type ProjectSplit,
   type SplitGroup,
 } from "./splitProject";
-import { readPolyboardDxf } from "./polyboardDxf";
+import { readPolyboardDxf, type DxfStructure } from "./polyboardDxf";
+import { dxfModel } from "./dxfModel";
 import {
   assignFittings,
   fittingLabel,
@@ -188,10 +192,12 @@ export async function splitProjectModels(sources: ProjectModelSource[]): Promise
   const warnings: string[] = [];
 
   for (const [m, source] of sources.entries()) {
+    // No .3ds at all: the source's model is the DXF, and the model is drawn from it
+    const dxfOnly = /\.dxf$/i.test(source.model.path);
     const modelName = fileName(source.model.path);
 
     const projectTime = source.projectFile?.lastModified;
-    for (const exported of [source.model, source.dxf]) {
+    for (const exported of dxfOnly ? [source.dxf] : [source.model, source.dxf]) {
       const modelTime = exported?.lastModified;
       if (source.projectFile && exported && modelTime && projectTime && projectTime - modelTime > STALE_AFTER_MS) {
         stale.push({
@@ -202,36 +208,53 @@ export async function splitProjectModels(sources: ProjectModelSource[]): Promise
       }
     }
 
-    let file: ThreeDsFile;
-    try {
-      file = read3ds(new Uint8Array(await source.model.data.arrayBuffer()));
-    } catch (err) {
-      warnings.push(`${modelName}: ${err instanceof Error ? err.message : "could not be read."}`);
-      continue;
-    }
-
-    let split: ProjectSplit | null = null;
+    let dxf: DxfStructure | null = null;
+    const dxfName = source.dxf ? fileName(source.dxf.path) : "";
     if (source.dxf) {
-      const dxfName = fileName(source.dxf.path);
       try {
-        const dxf = readPolyboardDxf(await readDxfText(source.dxf));
-        split = splitProjectByDxf(file.objects, dxf);
-        if (!split) {
-          const modelTime = source.model.lastModified;
-          const dxfTime = source.dxf.lastModified;
-          const modelOlder = modelTime && dxfTime && dxfTime - modelTime > STALE_AFTER_MS;
-          warnings.push(
-            `${dxfName} doesn't line up with ${modelName} (${dxfMismatch(file.objects, dxf)}), so ` +
-              `cabinets were worked out from the model alone. ` +
-              (modelOlder
-                ? `The .3ds was exported ${describeGap(dxfTime - modelTime)} before the DXF: export the .3ds again from the final project.`
-                : `They look like exports of different revisions: export both again from the final project.`)
-          );
-        }
+        dxf = readPolyboardDxf(await readDxfText(source.dxf), dxfName.replace(/\.dxf$/i, ""), { faces: true });
       } catch (err) {
         warnings.push(`${dxfName}: ${err instanceof Error ? err.message : "could not be read."}`);
       }
     }
+
+    let file: ThreeDsFile | null = null;
+    if (!dxfOnly) {
+      try {
+        file = read3ds(new Uint8Array(await source.model.data.arrayBuffer()));
+      } catch (err) {
+        warnings.push(`${modelName}: ${err instanceof Error ? err.message : "could not be read."}`);
+      }
+    }
+
+    let split: ProjectSplit | null = file && dxf ? splitProjectByDxf(file.objects, dxf) : null;
+    if (!split && dxf) {
+      // No .3ds, or one from another revision: draw the model from the DXF,
+      // which has every panel and fitting, without the .3ds's textures
+      if (file) {
+        const modelTime = source.model.lastModified;
+        const dxfTime = source.dxf!.lastModified;
+        const modelOlder = modelTime && dxfTime && dxfTime - modelTime > STALE_AFTER_MS;
+        warnings.push(
+          `${dxfName} doesn't line up with ${modelName} (${dxfMismatch(file.objects, dxf)})` +
+            (modelOlder ? `: the .3ds was exported ${describeGap(dxfTime - modelTime)} before the DXF` : "") +
+            `. The model was drawn from the DXF instead, in plain colours rather than the .3ds's textures.`
+        );
+      }
+      try {
+        const drawn = read3ds(dxfModel(dxf));
+        split = splitProjectByDxf(drawn.objects, dxf);
+        if (split) {
+          file = drawn;
+          // The .3ds wasn't used, so how old it is doesn't matter
+          for (let i = stale.length - 1; i >= 0; i--) if (stale[i].modelPath === source.model.path && !dxfOnly) stale.splice(i, 1);
+        }
+        else warnings.push(`${dxfName}: the model drawn from it couldn't be split into cabinets.`);
+      } catch (err) {
+        warnings.push(`${dxfName}: no model could be drawn from it (${err instanceof Error ? err.message : String(err)}).`);
+      }
+    }
+    if (!file) continue;
     const splitBy: "dxf" | "guessed" = split ? "dxf" : "guessed";
     split ??= splitProject(file.objects);
     for (const w of split.warnings) warnings.push(`${modelName}: ${w}`);

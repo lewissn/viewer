@@ -12,11 +12,12 @@ export async function generateMetadata({ params }: PageProps) {
 
   const { data } = await getSupabaseAdmin()
     .from("assembly_projects")
-    .select("project_name, customer_name")
+    .select("project_name, customer_name, published")
     .eq("project_id", projectId)
     .single();
 
-  if (!data) return {};
+  // Unpublished guides aren't shown yet (see below)
+  if (!data || data.published === false) return {};
 
   return {
     title: `${data.project_name} — Assembly Guides — The Cabinet Shop`,
@@ -33,7 +34,9 @@ export default async function ProjectPage({ params }: PageProps) {
     .eq("project_id", projectId)
     .single();
 
-  if (error || !data) {
+  // A guide built automatically stays unpublished until staff have checked
+  // it; they see it at /admin/projects/<order>/preview meanwhile.
+  if (error || !data || data.published === false) {
     notFound();
   }
 

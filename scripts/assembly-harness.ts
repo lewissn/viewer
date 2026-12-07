@@ -36,9 +36,6 @@
  */
 
 import { existsSync, readFileSync } from "fs";
-// @ts-expect-error three ships no type declarations here; the harness only
-// builds plain meshes and groups with it
-import * as THREE from "three";
 import { basename, resolve } from "path";
 import {
   repairStepOrder,
@@ -46,6 +43,7 @@ import {
   type ValidationPart,
   type ValidationStep,
 } from "../lib/assembly/validateSteps";
+import { fakeViewer } from "../lib/assembly/headlessGuide";
 
 interface RawObject {
   name: string;
@@ -108,85 +106,6 @@ function read3ds(path: string): RawObject[] {
   };
   walk(0, buf.length);
   return objects;
-}
-
-// ── Viewer stand-in ──
-// Mirrors what online-3d-viewer gives the controller for a 3DS model with no
-// keyframer nodes: one mesh per object with its vertices in the file's
-// coordinates, every mesh under one root node that turns the Z-up file Y-up
-// (world = (x, z, -y)). Explode offsets apply in the file's frame.
-
-// Column-major, as THREE stores it
-const Z_UP_TO_Y_UP = [1, 0, 0, 0, 0, 0, -1, 0, 0, 1, 0, 0, 0, 0, 0, 1];
-const toWorld = (v: { x: number; y: number; z: number }) => ({ x: v.x, y: v.z, z: -v.y });
-
-/**
- * A real three.js mesh (a box of the object's bounds) under the Z-up to Y-up
- * root, so the guide can build on it as it does in the viewer: the cam pins
- * it draws are real geometry, and the step check sees them, as in the app.
- */
-function fakeMesh(o: RawObject, root: { add(mesh: unknown): void }) {
-  const corner = (i: number) => ({
-    x: i & 1 ? o.max[0] : o.min[0],
-    y: i & 2 ? o.max[1] : o.min[1],
-    z: i & 4 ? o.max[2] : o.min[2],
-  });
-  const geometry = new THREE.BufferGeometry();
-  const points = Array.from({ length: 8 }, (_, i) => corner(i)).flatMap((c) => [c.x, c.y, c.z]);
-  geometry.setAttribute("position", new THREE.BufferAttribute(new Float32Array(points), 3));
-  geometry.computeBoundingBox();
-  const mesh = new THREE.Mesh(geometry, new THREE.MeshBasicMaterial());
-  mesh.userData = {
-    originalMeshInstance: {
-      node: { GetName: () => "" },
-      GetMesh: () => ({
-        GetName: () => o.name,
-        VertexCount: () => 8,
-        GetVertex: corner,
-      }),
-    },
-  };
-  root.add(mesh);
-  return mesh;
-}
-
-function fakeViewer(objects: RawObject[]) {
-  const root = new THREE.Group();
-  root.matrix.fromArray(Z_UP_TO_Y_UP);
-  root.matrixAutoUpdate = false;
-  root.updateMatrixWorld(true);
-  const meshes = objects.map((o) => fakeMesh(o, root));
-  const engine = {
-    mainModel: {
-      EnumerateMeshesAndLines: (cb: (m: unknown) => void) => meshes.forEach(cb),
-    },
-    GetBoundingSphere(pred: (ud: unknown) => boolean) {
-      const lo = [Infinity, Infinity, Infinity];
-      const hi = [-Infinity, -Infinity, -Infinity];
-      let any = false;
-      for (const m of meshes) {
-        if (!pred(m.userData)) continue;
-        any = true;
-        const b = m.geometry.boundingBox;
-        const p = m.position;
-        for (const c of [b.min, b.max]) {
-          const w = toWorld({ x: c.x + p.x, y: c.y + p.y, z: c.z + p.z });
-          lo[0] = Math.min(lo[0], w.x); hi[0] = Math.max(hi[0], w.x);
-          lo[1] = Math.min(lo[1], w.y); hi[1] = Math.max(hi[1], w.y);
-          lo[2] = Math.min(lo[2], w.z); hi[2] = Math.max(hi[2], w.z);
-        }
-      }
-      if (!any) return null;
-      return {
-        center: { x: (lo[0] + hi[0]) / 2, y: (lo[1] + hi[1]) / 2, z: (lo[2] + hi[2]) / 2 },
-        radius: Math.hypot(hi[0] - lo[0], hi[1] - lo[1], hi[2] - lo[2]) / 2,
-      };
-    },
-    FitSphereToWindow() {},
-    Render() {},
-    SetMeshesHighlight() {},
-  };
-  return { GetViewer: () => engine };
 }
 
 // ── Run ──

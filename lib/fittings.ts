@@ -132,6 +132,10 @@ const ALIASES: Record<string, AliasEntry> = {
   "30MM PANHEAD SCREW (BACK PANEL)": "SCREW_30MM_PANHEAD",
   "BACK CORNER PANEL SCREWS (RIGHT ANGLE)": "BACK_CORNER_SCREW",
   "L BRACKET": "L_BRACKET",
+  // The same bracket under a newer name: two per cabinet wherever the model
+  // draws two L-brackets (13207, 13278, 13345; Dec 2026)
+  "WALL BRACKET": "L_BRACKET",
+  "WALL BRACKET (UP)": "L_BRACKET",
   "TITUS PUSH TO OPEN PISTON": [
     { partId: "PTO_PISTON", qty: 1 }, { partId: "PTO_PLATE", qty: 1 },
     { partId: "SYSTEM_SCREW", qty: 2 },
@@ -249,6 +253,7 @@ const CANONICAL_PARTS: Record<string, CanonicalPart> = {
   ANGLED_BRACKET: { id: "ANGLED_BRACKET", label: "Angled Bracket", category: "BRACKETS", description: "A small metal angle bracket that joins two panels at 90 degrees, or fixes the unit to a worktop or wall." },
   ANTI_TILT_PLATE: { id: "ANTI_TILT_PLATE", label: "Anti-Tilt Plate", category: "BRACKETS", description: "The wall plate for the anti-tilt bracket. Fixed to the wall and interlocks with the cabinet bracket." },
   DRAWER_RUNNER_250_450: { id: "DRAWER_RUNNER_250-450", label: "Drawer Runner 250-450", category: "DRAWERS", description: "An undermount soft-close drawer runner suitable for drawer depths between 250mm and 450mm." },
+  DRAWER_RUNNER_270: { id: "DRAWER_RUNNER_270", label: "Drawer Runner 270", category: "DRAWERS", description: "An undermount soft-close drawer runner for 270mm deep drawers." },
   DRAWER_RUNNER_300: { id: "DRAWER_RUNNER_300", label: "Drawer Runner 300", category: "DRAWERS", description: "An undermount soft-close drawer runner for 300mm deep drawers." },
   DRAWER_RUNNER_400: { id: "DRAWER_RUNNER_400", label: "Drawer Runner 400", category: "DRAWERS", description: "An undermount soft-close drawer runner for 400mm deep drawers." },
   DRAWER_RUNNER_450: { id: "DRAWER_RUNNER_450", label: "Drawer Runner 450", category: "DRAWERS", description: "An undermount soft-close drawer runner for 450mm deep drawers." },

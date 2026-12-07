@@ -78,6 +78,10 @@ export interface DetectedCabinet {
  * it into cabinets.
  */
 export interface ProjectModelSource {
+  /**
+   * The project .3ds, or the 3D DXF itself when the project has none: the
+   * model is then drawn from the DXF (see dxfModel.ts).
+   */
   model: ImportEntry;
   /** Textures from the folder sharing the model's stem, else any nearby */
   textures: ImportEntry[];
@@ -349,6 +353,22 @@ export function detectProject(
     projectModels.push(source);
   }
 
+  // A project exported without a .3ds — doors orders, and designs re-exported
+  // at their check with only the DXF — is split from its 3D DXF alone, the
+  // model drawn from it. Only a DXF named like a PolyBoard project counts:
+  // the machining folders' 2D DXFs are not models.
+  const projectKeys = new Set(projectFiles.map((e) => `${dirOf(e.path)}/${stemOf(e.path)}`.toLowerCase()));
+  const modelDirs = new Set(projectModels.map((m) => dirOf(m.model.path)));
+  for (const dxf of [...dxfFiles].sort((a, b) => a.path.localeCompare(b.path))) {
+    if (usedSupport.has(dxf) || modelDirs.has(dirOf(dxf.path))) continue;
+    if (!projectKeys.has(`${dirOf(dxf.path)}/${stemOf(dxf.path)}`.toLowerCase())) continue;
+    const source = projectModelSource(dxf, textures, projectFiles, dxfFiles, textFiles);
+    for (const e of source.hardwareLists) usedSupport.add(e);
+    if (source.projectFile) usedSupport.add(source.projectFile);
+    usedSupport.add(dxf);
+    projectModels.push({ ...source, textures: [], dxf });
+  }
+
   // Report the leftovers so nothing disappears without explanation.
   for (const tex of textures) {
     if (usedTextures.has(tex) || usedSupport.has(tex)) continue;
@@ -364,7 +384,7 @@ export function detectProject(
 
   if (cabinets.length === 0 && projectModels.length === 0) {
     warnings.push(
-      "No cabinets found. The folder needs the project's .3ds export, or a model file and a CSV with the same name for each cabinet."
+      "No cabinets found. The folder needs the project's 3D DXF or .3ds export, or a model file and a CSV with the same name for each cabinet."
     );
   }
   if (!projectId) {
