@@ -14,6 +14,7 @@ import { FittingsPanel } from "./fittings-panel";
 import { InstallationPanel } from "./installation-panel";
 import { useTheme } from "@/lib/theme-context";
 import { useDialogFocus } from "@/lib/useDialogFocus";
+import { OPEN_HOW_TO } from "@/lib/howTos";
 
 interface SideNavProps {
   /** Override default navigation sections (e.g. for project context) */
@@ -97,6 +98,11 @@ export function MobileNav({
   }, [open]);
 
   const close = useCallback(() => setOpen(false), []);
+  // A how-to opened from the menu's fittings plays over the page instead
+  useEffect(() => {
+    window.addEventListener(OPEN_HOW_TO, close);
+    return () => window.removeEventListener(OPEN_HOW_TO, close);
+  }, [close]);
   // Focus into the menu, Tab kept inside, Escape closes, focus back after
   useDialogFocus(panelRef, open, close);
 

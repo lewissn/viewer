@@ -30,6 +30,7 @@
  * and reported so it is clear what was ignored and why.
  */
 
+import type { CabinetLabels } from "./panelLabels";
 import type { ResolvedFitting } from "./fittings";
 import type { FittingLocation } from "./projects";
 import type { Readiness } from "./assembly/readiness";
@@ -69,6 +70,8 @@ export interface DetectedCabinet {
     fittingLocations?: Record<string, FittingLocation>;
     /** Whether the guide can go to the customer as it is (see assembly/readiness) */
     readiness?: Readiness;
+    /** The part numbers on its panels' labels, when the export had them */
+    labels?: CabinetLabels;
   };
   textures: ImportEntry[];
 }
@@ -91,6 +94,11 @@ export interface ProjectModelSource {
   dxf?: ImportEntry;
   /** PolyBoard hardware lists that may hold per-cabinet fittings */
   hardwareLists: ImportEntry[];
+  /**
+   * The project's own CSV: its cabinet list, and since 18 Nov 2026 every
+   * panel's label number (see panelLabels.ts)
+   */
+  projectCsv?: ImportEntry;
 }
 
 export interface SkippedFile {
@@ -266,6 +274,7 @@ export function detectProject(
   const codeCounts = new Map<string, number>();
 
   const sortedCsvs = [...csvs].sort((a, b) => a.path.localeCompare(b.path));
+  const projectCsvs: ImportEntry[] = [];
   const projectStems = new Set(
     [...projectFiles, ...dxfFiles].map((e) => `${dirOf(e.path)}/${stemOf(e.path)}`.toLowerCase())
   );
@@ -274,10 +283,8 @@ export function detectProject(
     const dir = dirOf(csv.path);
     const stem = stemOf(csv.path);
     if (projectStems.has(`${dir}/${stem}`.toLowerCase())) {
-      skipped.push({
-        path: csv.path,
-        reason: "PolyBoard's cabinet list for the whole project, not one cabinet's parts.",
-      });
+      // Kept with the project's model below, for its panels' label numbers
+      projectCsvs.push(csv);
       continue;
     }
     const model = modelsByKey.get(`${dir}/${stem}`.toLowerCase());
@@ -367,6 +374,25 @@ export function detectProject(
     if (source.projectFile) usedSupport.add(source.projectFile);
     usedSupport.add(dxf);
     projectModels.push({ ...source, textures: [], dxf });
+  }
+
+  // Each project model keeps its project's CSV, named like its .pb-proj
+  const usedProjectCsvs = new Set<ImportEntry>();
+  for (const source of projectModels) {
+    const named = source.projectFile ?? source.dxf ?? source.model;
+    const want = `${dirOf(named.path)}/${stemOf(named.path)}`.toLowerCase();
+    const csv = projectCsvs.find((c) => `${dirOf(c.path)}/${stemOf(c.path)}`.toLowerCase() === want);
+    if (csv) {
+      source.projectCsv = csv;
+      usedProjectCsvs.add(csv);
+    }
+  }
+  for (const csv of projectCsvs) {
+    if (usedProjectCsvs.has(csv)) continue;
+    skipped.push({
+      path: csv.path,
+      reason: "PolyBoard's cabinet list for the whole project, not one cabinet's parts.",
+    });
   }
 
   // Report the leftovers so nothing disappears without explanation.

@@ -8,8 +8,6 @@
  * judge a guide exactly as the customer page would build it.
  */
 
-// @ts-expect-error three ships no type declarations here; this only builds
-// plain meshes and groups with it
 import * as THREE from "three";
 import { AssemblyGuideController } from "../assemblyGuideController";
 import { read3ds } from "../threeDs";
@@ -79,7 +77,8 @@ export function fakeViewer(objects: BoxObject[]) {
       for (const m of meshes) {
         if (!pred(m.userData)) continue;
         any = true;
-        const b = m.geometry.boundingBox;
+        // Computed when the mesh was made (fakeViewer)
+        const b = m.geometry.boundingBox!;
         const p = m.position;
         for (const c of [b.min, b.max]) {
           const w = toWorld({ x: c.x + p.x, y: c.y + p.y, z: c.z + p.z });

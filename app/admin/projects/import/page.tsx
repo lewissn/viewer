@@ -12,6 +12,7 @@ import {
 } from "@/lib/importFolder";
 import { readDataTransfer, readFileList, readZip } from "@/lib/readImportSource";
 import { uploadAndBuildCabinets, type UploadProgress } from "@/lib/uploadImport";
+import { attachPanelLabels } from "@/lib/attachPanelLabels";
 import {
   candidatesToCabinets,
   splitProjectModels,
@@ -196,13 +197,19 @@ export default function ImportProjectPage() {
 
     try {
       // Split cabinets go up as synthetic per-cabinet exports
+      // With each panel's label number, when the export has them: found
+      // by PolyBoard's cabinet name, whatever it's been renamed to here
       const toUpload: DetectedCabinet[] =
         mode === "split"
-          ? candidatesToCabinets(
-              includedCandidates.map((candidate) => ({
-                candidate,
-                name: splitNames[candidate.key] ?? candidate.suggestedName,
-              }))
+          ? await attachPanelLabels(
+              candidatesToCabinets(
+                includedCandidates.map((candidate) => ({
+                  candidate,
+                  name: splitNames[candidate.key] ?? candidate.suggestedName,
+                }))
+              ),
+              includedCandidates.map((c) => c.suggestedName),
+              detection?.projectModels ?? []
             )
           : includedCabinets;
 

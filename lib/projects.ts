@@ -1,3 +1,4 @@
+import type { CabinetLabels } from "./panelLabels";
 import type { ResolvedFitting } from "./fittings";
 import type { StepHelper } from "./assemblyGuides";
 import type { Readiness } from "./assembly/readiness";
@@ -93,6 +94,11 @@ export interface CabinetInstance {
    * Absent on cabinets imported before the check existed.
    */
   readiness?: Readiness;
+  /**
+   * The part numbers on its panels' labels and exploded diagrams, from the
+   * labelled export (lib/panelLabels.ts); absent for older exports
+   */
+  panelLabels?: CabinetLabels;
 }
 
 export interface Project {
