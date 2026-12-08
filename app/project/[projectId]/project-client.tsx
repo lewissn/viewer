@@ -15,6 +15,8 @@ import { buildProjectNavigation } from "@/lib/navigation";
 import { DesktopSidebar, MobileNav } from "@/app/assembly/side-nav";
 import { useTheme } from "@/lib/theme-context";
 import { TermAwareText } from "./term-aware-text";
+import { HOW_TOS, howTosForStep, openHowTo, type HowTo, type HowToId } from "@/lib/howTos";
+import { HowToHost } from "@/app/assembly/how-to-host";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
@@ -465,8 +467,17 @@ export default function ProjectClient({ project }: Props) {
   const methodHelper = stepHelpers.find((h) => METHOD_TIP.test(h.title)) ?? null;
   const otherHelpers = stepHelpers.filter((h) => h !== methodHelper);
   const stepPanelCount = currentStepParts.reduce((n, p) => n + p.quantity, 0);
+  // Animated how-tos for this step's fittings
+  const stepHowTos = currentStepData
+    ? howTosForStep(
+        currentStepData,
+        [...currentStepParts.map((p) => p.label), ...currentStepData.prefixes],
+        (activeCabinet?.erpFittings ?? []).map((f) => f.partId)
+      )
+    : [];
   const hasDetails =
     !!methodHelper ||
+    stepHowTos.length > 0 ||
     otherHelpers.length > 0 ||
     currentStepParts.length > 0 ||
     currentStepFittings.length > 0 ||
@@ -832,7 +843,7 @@ export default function ProjectClient({ project }: Props) {
                     </h3>
 
                     {doorsOnly ? (
-                      <DoorsOnlyCard />
+                      <DoorsOnlyCard onWatch={() => openHowTo("hinge")} />
                     ) : state.cabinetSummary ? (
                       <div className="space-y-3 mb-4">
                         {/* Build overview */}
@@ -985,6 +996,10 @@ export default function ProjectClient({ project }: Props) {
                         {/* How to do it: the step's method tip, open */}
                         {methodHelper && <MethodSteps text={methodHelper.content} />}
 
+                        {stepHowTos.map((h) => (
+                          <HowToLink key={h.id} howTo={h} onOpen={openHowTo} />
+                        ))}
+
                         {/* Fittings going onto this step's panels, where known */}
                         {currentStepFittings.length > 0 && (
                           <StepFittingsList
@@ -1130,6 +1145,8 @@ export default function ProjectClient({ project }: Props) {
           </div>
         )}
       </div>
+
+      <HowToHost />
     </div>
   );
 }
@@ -1146,7 +1163,30 @@ const DRAWER_SUBSTEPS = [
 ];
 
 /** Doors for a carcass the customer already has: hang them, no build */
-function DoorsOnlyCard() {
+/** A row that opens a how-to's animation */
+function HowToLink({ howTo, onOpen }: { howTo: HowTo; onOpen: (id: HowToId) => void }) {
+  return (
+    <button
+      onClick={() => onOpen(howTo.id)}
+      className="mb-3 flex items-center gap-3 w-full min-h-11 px-3 py-2 rounded-xl border border-[var(--sidebar-border)] text-left hover:bg-[var(--accent)]/5"
+    >
+      <span
+        className="flex-shrink-0 w-9 h-9 rounded-full bg-[var(--accent)] text-white flex items-center justify-center"
+        aria-hidden="true"
+      >
+        <svg className="w-4 h-4 ml-0.5" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M8 5.14v13.72a1 1 0 001.5.86l11-6.86a1 1 0 000-1.72l-11-6.86A1 1 0 008 5.14z" />
+        </svg>
+      </span>
+      <span className="min-w-0">
+        <span className="block text-[14px] font-medium text-[var(--foreground)]">Watch how to {howTo.title.charAt(0).toLowerCase() + howTo.title.slice(1)}</span>
+        <span className="block text-[12px] text-[var(--muted)]">{howTo.summary}</span>
+      </span>
+    </button>
+  );
+}
+
+function DoorsOnlyCard({ onWatch }: { onWatch: () => void }) {
   const steps = [
     "Screw the hinge plates to the inside of your cabinet's sides, at the positions marked on the model.",
     "Screw a hinge into each cup on the back of the doors.",
@@ -1169,6 +1209,7 @@ function DoorsOnlyCard() {
           </li>
         ))}
       </ol>
+      <HowToLink howTo={HOW_TOS.hinge} onOpen={onWatch} />
     </div>
   );
 }

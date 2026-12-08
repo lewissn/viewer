@@ -2,6 +2,7 @@
 
 import { useRef, useState } from "react";
 import { useDialogFocus } from "@/lib/useDialogFocus";
+import { howToForFitting, openHowTo, type HowToId } from "@/lib/howTos";
 import {
   groupByCategory,
   type ResolvedFitting,
@@ -39,6 +40,11 @@ export function FittingsPanel({ fittings }: FittingsPanelProps) {
         <FittingModal
           fitting={selectedFitting}
           onClose={() => setSelectedFitting(null)}
+          onWatch={(id) => {
+            // One panel at a time: the how-to takes the fitting's place
+            setSelectedFitting(null);
+            openHowTo(id);
+          }}
         />
       )}
     </>
@@ -109,10 +115,13 @@ function FittingCategory({
 function FittingModal({
   fitting,
   onClose,
+  onWatch,
 }: {
   fitting: ResolvedFitting;
   onClose: () => void;
+  onWatch: (id: HowToId) => void;
 }) {
+  const howTo = howToForFitting(fitting.partId);
   // A panel from the right: Escape, or a tap on the dimmed page, closes it
   const panelRef = useRef<HTMLDivElement>(null);
   useDialogFocus(panelRef, true, onClose);
@@ -168,10 +177,19 @@ function FittingModal({
           {fitting.description}
         </p>
 
+        {howTo && (
+          <button
+            onClick={() => onWatch(howTo.id)}
+            className="mt-4 w-full h-11 rounded-xl bg-[var(--accent)] text-white text-[14px] font-medium hover:opacity-90"
+          >
+            Watch how to {howTo.title.charAt(0).toLowerCase() + howTo.title.slice(1)}
+          </button>
+        )}
+
         {/* Done button */}
         <button
           onClick={onClose}
-          className="mt-6 w-full rounded-xl bg-black/5 dark:bg-white/10 px-4 py-2.5 text-[14px] font-medium text-[var(--foreground)] hover:opacity-90 transition-[opacity,transform] active:scale-[0.98]"
+          className="mt-3 w-full min-h-11 rounded-xl bg-black/5 dark:bg-white/10 px-4 text-[14px] font-medium text-[var(--foreground)] hover:opacity-90 transition-[opacity,transform] active:scale-[0.98]"
         >
           Done
         </button>
