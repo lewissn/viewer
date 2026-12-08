@@ -143,6 +143,7 @@ export async function uploadAndBuildCabinets(
       erpFittings: fittings,
       fittingLocations: cab.prepared?.fittingLocations,
       readiness: cab.prepared?.readiness,
+      ...(cab.prepared?.labels ? { panelLabels: cab.prepared.labels } : {}),
     });
   }
 

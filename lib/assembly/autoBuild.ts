@@ -21,6 +21,7 @@ import { resolveFittingsWithReport } from "../fittings";
 import { parseHardwareList } from "../hardwareFittings";
 import { detectProject, stripCommonRoot, type DetectedCabinet, type ImportEntry } from "../importFolder";
 import { readPolyboardDxf } from "../polyboardDxf";
+import { attachPanelLabels } from "../attachPanelLabels";
 import { candidatesToCabinets, splitProjectModels, staleMessage } from "../projectSplitImport";
 import { baseName } from "../splitProject";
 import { assessReadiness, type Readiness, type ReadinessStatus } from "./readiness";
@@ -98,7 +99,12 @@ export async function buildOrderGuides(files: ImportEntry[], rootFolderName: str
       ],
     };
   }
-  const detected = candidatesToCabinets(candidates.map((candidate) => ({ candidate, name: candidate.suggestedName })));
+  // With each panel's label number, when the export has them
+  const detected = await attachPanelLabels(
+    candidatesToCabinets(candidates.map((candidate) => ({ candidate, name: candidate.suggestedName }))),
+    candidates.map((c) => c.suggestedName),
+    detection.projectModels
+  );
 
   const cabinets: AutoCabinet[] = [];
   for (const [i, c] of candidates.entries()) {
