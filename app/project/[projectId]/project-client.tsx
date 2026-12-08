@@ -65,6 +65,13 @@ export default function ProjectClient({ project }: Props) {
     id: string;
   } | null>(null);
 
+  // Phones show each step as a short sheet, opened for how to do it; the
+  // choice carries over between steps. Wide screens always show it all.
+  const [sheetOpen, setSheetOpen] = useState(false);
+  const isWide = useSyncExternalStore(subscribeToWide, () => window.matchMedia(WIDE).matches, () => false);
+  // Where a touch started on the card, to tell a swipe from a tap
+  const swipeRef = useRef<{ x: number; y: number } | null>(null);
+
   // Tapped-part info chip (read-only; does not change step highlights).
   const [tappedPart, setTappedPart] = useState<{
     name: string;
@@ -453,12 +460,104 @@ export default function ProjectClient({ project }: Props) {
   // Doors for a carcass the customer already has: a short card, no build steps
   const doorsOnly = activeCabinet?.readiness?.status === "doors-only";
 
+  // The step's method tip is shown open; the rest stay folded
+  const stepHelpers = currentStepData?.helpers ?? [];
+  const methodHelper = stepHelpers.find((h) => METHOD_TIP.test(h.title)) ?? null;
+  const otherHelpers = stepHelpers.filter((h) => h !== methodHelper);
+  const stepPanelCount = currentStepParts.reduce((n, p) => n + p.quantity, 0);
+  const hasDetails =
+    !!methodHelper ||
+    otherHelpers.length > 0 ||
+    currentStepParts.length > 0 ||
+    currentStepFittings.length > 0 ||
+    currentStepData?.drawerMode === "assembleFirst";
+  const detailsShown = isWide || sheetOpen;
+  // What opening the sheet shows, so it's worth the tap
+  const detailsSummary = [
+    methodHelper ? "How to do it" : "Details",
+    stepPanelCount > 0 ? `${stepPanelCount} panel${stepPanelCount === 1 ? "" : "s"}` : null,
+    otherHelpers.length > 0 ? `${otherHelpers.length} tip${otherHelpers.length === 1 ? "" : "s"}` : null,
+  ]
+    .filter(Boolean)
+    .join(" · ");
+
+  // Swipe the card sideways for the next or last step; drag it up or down
+  // to open or close it (phones). Taps and scrolls pass through.
+  function swipeStart(e: React.PointerEvent) {
+    if (e.pointerType === "mouse") return;
+    swipeRef.current = { x: e.clientX, y: e.clientY };
+  }
+  function swipeCancel() {
+    swipeRef.current = null;
+  }
+  function swipeEnd(e: React.PointerEvent) {
+    const start = swipeRef.current;
+    swipeRef.current = null;
+    if (!start) return;
+    const dx = e.clientX - start.x;
+    const dy = e.clientY - start.y;
+    if (Math.abs(dx) > 60 && Math.abs(dx) > 1.5 * Math.abs(dy)) {
+      if (dx < 0) handleNext();
+      else handleBack();
+    } else if (!isWide && Math.abs(dy) > 40 && Math.abs(dy) > 1.5 * Math.abs(dx)) {
+      setSheetOpen(dy < 0);
+    }
+  }
+
+  // First visit: how to move the model, until they touch it (or 10 s)
+  const hintSeen = useSyncExternalStore(subscribeToStorage, readHintSeen, () => true);
+  const [hintDismissed, setHintDismissed] = useState(false);
+  const hintShown =
+    !hintSeen && !hintDismissed && hasCabinet && !loading && !loadError && !tappedPart && !resumeOffered;
+  const dismissHint = useCallback(() => {
+    setHintDismissed(true);
+    try {
+      localStorage.setItem(HINT_KEY, "1");
+    } catch {
+      // Storage unavailable: it shows again next visit, which is harmless
+    }
+  }, []);
+  useEffect(() => {
+    if (!hintShown) return;
+    const timer = setTimeout(dismissHint, 10_000);
+    return () => clearTimeout(timer);
+  }, [hintShown, dismissHint]);
+
+  // Keep the phone's screen on while they build: hands are full, and a
+  // locked screen costs them their place
+  const building = hasCabinet && state.currentStep >= 0 && !isComplete;
+  useEffect(() => {
+    if (!building || !("wakeLock" in navigator)) return;
+    let lock: WakeLockSentinel | null = null;
+    let done = false;
+    const acquire = async () => {
+      try {
+        const next = await navigator.wakeLock.request("screen");
+        if (done) await next.release();
+        else lock = next;
+      } catch {
+        // Refused (battery saver, no user gesture yet): the screen sleeps as usual
+      }
+    };
+    void acquire();
+    // The lock goes when the page is hidden; take it again on return
+    const onVisible = () => {
+      if (document.visibilityState === "visible") void acquire();
+    };
+    document.addEventListener("visibilitychange", onVisible);
+    return () => {
+      done = true;
+      document.removeEventListener("visibilitychange", onVisible);
+      void lock?.release().catch(() => {});
+    };
+  }, [building]);
+
   // The model lies on its front for the carcass; say so where that starts
   const laysDown =
     !!currentStepData?.faceDown && (stepIndex === 0 || !state.activeSteps[stepIndex - 1]?.faceDown);
 
   return (
-    <div className="flex w-screen h-screen bg-[var(--background)] overflow-hidden">
+    <div className="flex w-screen h-dvh bg-[var(--background)] overflow-hidden">
       {/* Desktop sidebar */}
       <DesktopSidebar
         sections={navSections}
@@ -467,7 +566,7 @@ export default function ProjectClient({ project }: Props) {
       />
 
       {/* Main viewer area */}
-      <div ref={mainRef} className="relative flex-1 h-screen overflow-hidden">
+      <div ref={mainRef} className="relative flex-1 h-dvh overflow-hidden">
         {/* Top bar — active cabinet name */}
         <div className="absolute top-0 left-0 right-0 z-20 flex items-center justify-between px-4 sm:px-6 py-3 pointer-events-none">
           <div className="pointer-events-auto flex items-center gap-2">
@@ -533,7 +632,7 @@ export default function ProjectClient({ project }: Props) {
         {loading && (
           <div className="absolute inset-0 z-30" aria-busy="true" aria-live="polite">
             {/* The guide card's shape while the model loads, where it will appear */}
-            <div className="absolute bottom-4 sm:bottom-6 left-1/2 -translate-x-1/2 w-[calc(100%-2rem)] sm:w-[400px] lg:left-auto lg:right-6 lg:translate-x-0 lg:w-[380px] bg-[var(--card-bg)] rounded-2xl border border-[var(--sidebar-border)] px-5 py-4">
+            <div className="absolute bottom-0 inset-x-0 sm:bottom-6 sm:inset-x-auto sm:left-1/2 sm:-translate-x-1/2 sm:w-[400px] lg:left-auto lg:right-6 lg:translate-x-0 lg:w-[380px] bg-[var(--card-bg)] rounded-t-2xl sm:rounded-2xl border-t sm:border border-[var(--sidebar-border)] px-5 py-4">
               <div className="flex gap-1">
                 {Array.from({ length: 6 }, (_, i) => (
                   <div key={i} className="h-1.5 flex-1 rounded-full bg-[var(--muted)]/20" />
@@ -591,6 +690,7 @@ export default function ProjectClient({ project }: Props) {
         />
         <div
           ref={containerRef}
+          onPointerDown={hintShown ? dismissHint : undefined}
           className="absolute inset-0"
           style={{
             visibility:
@@ -632,6 +732,19 @@ export default function ProjectClient({ project }: Props) {
                 </svg>
               </button>
             </div>
+          </div>
+        )}
+
+        {/* First visit: how to move the model */}
+        {hintShown && (
+          <div
+            className="absolute top-16 -translate-x-1/2 z-30 max-w-[calc(100%-2rem)] pointer-events-none"
+            style={{ left: `calc((100% - ${inset.right}px) / 2)` }}
+            role="status"
+          >
+            <p className="bg-[var(--card-bg)] border border-[var(--sidebar-border)] rounded-xl px-4 py-2 text-[14px] text-[var(--foreground)] text-center">
+              Drag to turn the model, pinch to zoom, and tap a panel to see its size.
+            </p>
           </div>
         )}
 
@@ -677,9 +790,22 @@ export default function ProjectClient({ project }: Props) {
         {wizardOpen && !loading && !loadError && hasCabinet && (
           <div
             ref={cardRef}
-            className="absolute bottom-4 sm:bottom-6 left-1/2 -translate-x-1/2 z-40 w-[calc(100%-2rem)] sm:w-[400px] lg:left-auto lg:right-6 lg:translate-x-0 lg:w-[380px]"
+            className="absolute bottom-0 inset-x-0 z-40 sm:bottom-6 sm:inset-x-auto sm:left-1/2 sm:-translate-x-1/2 sm:w-[400px] lg:left-auto lg:right-6 lg:translate-x-0 lg:w-[380px]"
           >
-            <div className="bg-[var(--card-bg)] rounded-2xl shadow-[0_8px_40px_rgba(0,0,0,0.06)] overflow-y-auto max-h-[70vh] lg:max-h-[calc(100vh-6.5rem)] border border-[var(--sidebar-border)]">
+            <div className="bg-[var(--card-bg)] rounded-t-2xl sm:rounded-2xl shadow-[0_-4px_24px_rgba(0,0,0,0.06)] overflow-y-auto overscroll-contain max-h-[75dvh] lg:max-h-[calc(100dvh-6.5rem)] border-t sm:border border-[var(--sidebar-border)]">
+              {/* Handle: tap or drag to open the step's details (phones) */}
+              {currentStepData && !isComplete && !isWide && hasDetails && (
+                <button
+                  onClick={() => setSheetOpen((o) => !o)}
+                  onPointerDown={swipeStart}
+                  onPointerUp={swipeEnd}
+                  onPointerCancel={swipeCancel}
+                  aria-label={sheetOpen ? "Show less of this step" : "Show how to do this step"}
+                  className="flex w-full h-6 items-end justify-center touch-none"
+                >
+                  <span className="w-10 h-1 rounded-full bg-[var(--muted)]/40" aria-hidden="true" />
+                </button>
+              )}
               {/* Progress bar */}
               {state.totalSteps > 0 && (
                 <div className="flex gap-1 px-5 pt-4">
@@ -771,7 +897,7 @@ export default function ProjectClient({ project }: Props) {
                       </p>
                     )}
 
-                    <div className="sticky bottom-0 -mx-5 -mb-4 px-5 pt-2 pb-4 bg-[var(--card-bg)] border-t border-[var(--sidebar-border)] flex items-center justify-between">
+                    <div className="sticky bottom-0 -mx-5 -mb-4 px-5 pt-2 pb-[max(1rem,env(safe-area-inset-bottom))] bg-[var(--card-bg)] border-t border-[var(--sidebar-border)] flex items-center justify-between">
                       <button
                         onClick={handleClose}
                         className="min-h-11 min-w-11 pr-2 text-left text-[14px] text-[var(--muted)] hover:text-[var(--foreground)]"
@@ -790,9 +916,16 @@ export default function ProjectClient({ project }: Props) {
                   </>
                 )}
 
-                {/* Step state */}
+                {/* Step state. On phones the card is a sheet: the step's
+                    headline and Back/Next, with how to do it a tap or a pull
+                    away, so the model keeps the screen. */}
                 {currentStepData && !isComplete && (
-                  <>
+                  <div
+                    onPointerDown={swipeStart}
+                    onPointerUp={swipeEnd}
+                    onPointerCancel={swipeCancel}
+                    className={detailsShown ? "touch-pan-y" : "touch-none"}
+                  >
                     <div className="flex items-center justify-between mb-1">
                       <p className="text-[14px] text-[var(--muted)]">
                         Step {stepIndex + 1} of {state.totalSteps}
@@ -806,7 +939,7 @@ export default function ProjectClient({ project }: Props) {
                       </button>
                     </div>
                     {currentStepData.standUp && (
-                      <StepCallout title="Stand the cabinet upright">
+                      <StepCallout title="Stand the cabinet upright" brief={!detailsShown}>
                         With the back fitted, lift the cabinet onto its base before carrying on.
                         Get a second pair of hands for anything large.
                       </StepCallout>
@@ -815,85 +948,106 @@ export default function ProjectClient({ project }: Props) {
                       {currentStepData.copy}
                     </TermAwareText>
                     {laysDown && (
-                      <StepCallout title="Build it lying on its front">
+                      <StepCallout title="Build it lying on its front" brief={!detailsShown}>
                         Lay the panels front-edge-down on a soft surface, as the model shows. The
                         cabinet stays this way until the box is closed and the back is in.
                       </StepCallout>
                     )}
                     {currentStepData.squareCheck && (
-                      <StepCallout title="Square the cabinet">
+                      <StepCallout title="Square the cabinet" brief={!detailsShown}>
                         Measure the two diagonals drawn on the model, corner to corner. Push the
                         longer corner in until both match to within 2 mm, then fix the back.
                       </StepCallout>
                     )}
 
-                    {/* Fittings going onto this step's panels, where known */}
-                    {currentStepFittings.length > 0 && (
-                      <StepFittingsList
-                        fittings={currentStepFittings}
-                        open={partsOpen}
-                        onToggle={() => setPartsOpen((o) => !o)}
-                        selectedId={selectedPartId?.startsWith("fitting:") ? selectedPartId.slice(8) : null}
-                        onSelect={handleSelectFitting}
-                        disabled={state.isAnimating}
-                      />
-                    )}
-
-                    {/* Fittings reference */}
-                    {currentStepData.usesFittings && hasFittings && currentStepFittings.length === 0 && (
-                      <p className="text-[14px] text-[var(--muted)] mb-2 flex items-center gap-2">
-                        <svg className="w-3 h-3 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                          <path strokeLinecap="round" strokeLinejoin="round" d="M11.42 15.17l-5.384-3.08A1.615 1.615 0 015 10.683V6.748a1.615 1.615 0 011.036-1.506l5.384-3.08a1.615 1.615 0 011.16 0l5.384 3.08A1.615 1.615 0 0119 6.748v3.935a1.615 1.615 0 01-1.036 1.506l-5.384 3.08a1.615 1.615 0 01-1.16 0z" />
+                    {!isWide && hasDetails && (
+                      <button
+                        onClick={() => setSheetOpen((o) => !o)}
+                        aria-expanded={sheetOpen}
+                        className="flex items-center gap-2 w-full min-h-11 text-left text-[14px] font-medium text-[var(--accent)]"
+                      >
+                        <svg
+                          className={`w-4 h-4 flex-shrink-0 transition-transform duration-200 ${sheetOpen ? "rotate-180" : ""}`}
+                          fill="none"
+                          viewBox="0 0 24 24"
+                          stroke="currentColor"
+                          strokeWidth={2}
+                          aria-hidden="true"
+                        >
+                          <path strokeLinecap="round" strokeLinejoin="round" d="M4.5 15.75l7.5-7.5 7.5 7.5" />
                         </svg>
-                        Uses fittings from your fittings list.
-                      </p>
+                        {sheetOpen ? "Show less" : detailsSummary}
+                      </button>
                     )}
 
-                    {/* Panels to pick up for this step */}
-                    {currentStepParts.length > 0 && (
-                      <StepPartsList
-                        parts={currentStepParts}
-                        open={partsOpen}
-                        onToggle={() => setPartsOpen((o) => !o)}
-                        selectedId={selectedPartId}
-                        onSelect={handleSelectPart}
-                        disabled={state.isAnimating}
-                      />
+                    {detailsShown && (
+                      <>
+                        {/* How to do it: the step's method tip, open */}
+                        {methodHelper && <MethodSteps text={methodHelper.content} />}
+
+                        {/* Fittings going onto this step's panels, where known */}
+                        {currentStepFittings.length > 0 && (
+                          <StepFittingsList
+                            fittings={currentStepFittings}
+                            open={partsOpen}
+                            onToggle={() => setPartsOpen((o) => !o)}
+                            selectedId={selectedPartId?.startsWith("fitting:") ? selectedPartId.slice(8) : null}
+                            onSelect={handleSelectFitting}
+                            disabled={state.isAnimating}
+                          />
+                        )}
+
+                        {/* Fittings reference */}
+                        {currentStepData.usesFittings && hasFittings && currentStepFittings.length === 0 && (
+                          <p className="text-[14px] text-[var(--muted)] mb-2 flex items-center gap-2">
+                            <svg className="w-3 h-3 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden="true">
+                              <path strokeLinecap="round" strokeLinejoin="round" d="M11.42 15.17l-5.384-3.08A1.615 1.615 0 015 10.683V6.748a1.615 1.615 0 011.036-1.506l5.384-3.08a1.615 1.615 0 011.16 0l5.384 3.08A1.615 1.615 0 0119 6.748v3.935a1.615 1.615 0 01-1.036 1.506l-5.384 3.08a1.615 1.615 0 01-1.16 0z" />
+                            </svg>
+                            Uses fittings from your fittings list.
+                          </p>
+                        )}
+
+                        {/* Panels to pick up for this step */}
+                        {currentStepParts.length > 0 && (
+                          <StepPartsList
+                            parts={currentStepParts}
+                            open={partsOpen}
+                            onToggle={() => setPartsOpen((o) => !o)}
+                            selectedId={selectedPartId}
+                            onSelect={handleSelectPart}
+                            disabled={state.isAnimating}
+                          />
+                        )}
+
+                        {/* Drawer sub-steps (visual only) */}
+                        {currentStepData.drawerMode === "assembleFirst" && <DrawerSubSteps />}
+
+                        {/* The other tips, folded */}
+                        {otherHelpers.length > 0 && (
+                          <div className="mb-1">
+                            {otherHelpers.map((helper, i) => (
+                              <HelperAccordion key={`${stepIndex}-${i}`} helper={helper} />
+                            ))}
+                          </div>
+                        )}
+                      </>
                     )}
 
-                    {/* Drawer sub-steps (visual only) */}
-                    {currentStepData.drawerMode === "assembleFirst" && (
-                      <DrawerSubSteps />
-                    )}
-
-                    {/* Expandable helpers */}
-                    {currentStepData.helpers && currentStepData.helpers.length > 0 && (
-                      <div className="space-y-0 mb-1">
-                        {currentStepData.helpers.map((helper, i) => (
-                          <HelperAccordion key={`${stepIndex}-${i}`} helper={helper} />
-                        ))}
-                      </div>
-                    )}
-
-                    <div className="mt-3 sticky bottom-0 -mx-5 -mb-4 px-5 pt-2 pb-4 bg-[var(--card-bg)] border-t border-[var(--sidebar-border)] flex items-center justify-between">
+                    <div className="mt-3 sticky bottom-0 -mx-5 -mb-4 px-5 pt-2 pb-[max(1rem,env(safe-area-inset-bottom))] bg-[var(--card-bg)] border-t border-[var(--sidebar-border)] flex items-center justify-between">
                       <button
                         onClick={handleBack}
-                        disabled={state.isAnimating}
-                        className="min-h-11 min-w-11 pr-4 text-left text-[14px] text-[var(--muted)] hover:text-[var(--foreground)] disabled:opacity-30"
+                        className="min-h-11 min-w-11 pr-4 text-left text-[14px] text-[var(--muted)] hover:text-[var(--foreground)]"
                       >
                         Back
                       </button>
                       <button
                         onClick={handleNext}
-                        disabled={state.isAnimating}
-                        className="h-11 px-8 rounded-full bg-[var(--accent)] text-white text-[14px] font-medium hover:opacity-90 transition-[opacity,transform] active:scale-95 disabled:opacity-50"
+                        className="h-11 px-8 rounded-full bg-[var(--accent)] text-white text-[14px] font-medium hover:opacity-90 transition-[opacity,transform] active:scale-95"
                       >
-                        {stepIndex + 1 >= state.totalSteps
-                          ? "Finish"
-                          : "Next"}
+                        {stepIndex + 1 >= state.totalSteps ? "Finish" : "Next"}
                       </button>
                     </div>
-                  </>
+                  </div>
                 )}
 
                 {/* Complete state — confidence checklist */}
@@ -955,7 +1109,7 @@ export default function ProjectClient({ project }: Props) {
                       ))}
                     </ul>
 
-                    <div className="sticky bottom-0 -mx-5 -mb-4 px-5 pt-2 pb-4 bg-[var(--card-bg)] border-t border-[var(--sidebar-border)] flex items-center justify-between">
+                    <div className="sticky bottom-0 -mx-5 -mb-4 px-5 pt-2 pb-[max(1rem,env(safe-area-inset-bottom))] bg-[var(--card-bg)] border-t border-[var(--sidebar-border)] flex items-center justify-between">
                       <button
                         onClick={handleClose}
                         className="min-h-11 min-w-11 pr-2 text-left text-[14px] text-[var(--muted)] hover:text-[var(--foreground)]"
@@ -1043,12 +1197,54 @@ function DrawerSubSteps() {
 }
 
 /** A short note that changes how the customer handles the build at this step */
-function StepCallout({ title, children }: { title: string; children: React.ReactNode }) {
+function StepCallout({
+  title,
+  brief = false,
+  children,
+}: {
+  title: string;
+  /** Just the title: in the sheet's short view, the warning still shows */
+  brief?: boolean;
+  children: React.ReactNode;
+}) {
   return (
-    <div className="mb-2 rounded-lg border-l-2 border-amber-500 bg-amber-500/10 px-3 py-2">
+    <div className="mb-2 border-l-2 border-amber-500 bg-amber-500/10 px-3 py-2">
       <p className="text-[14px] font-semibold text-[var(--foreground)]">{title}</p>
-      <p className="mt-1 text-[14px] leading-normal text-[var(--muted)]">{children}</p>
+      {!brief && <p className="mt-1 text-[14px] leading-normal text-[var(--muted)]">{children}</p>}
     </div>
+  );
+}
+
+/** Tip titles that say how to do the step, shown open as its method */
+const METHOD_TIP = /^(before (tightening|fitting)|how to)\b/i;
+
+/** A step's method as numbered actions, one per sentence */
+function MethodSteps({ text }: { text: string }) {
+  const actions = text
+    .split(/(?<=[.!?])\s+(?=[A-Z])/)
+    .map((a) => a.trim())
+    .filter(Boolean);
+  if (actions.length < 2) {
+    return (
+      <TermAwareText className="text-[14px] text-[var(--foreground)] leading-normal mb-3 block">
+        {text}
+      </TermAwareText>
+    );
+  }
+  return (
+    <ol className="mb-3 space-y-2">
+      {actions.map((a, i) => (
+        <li key={i} className="flex gap-3 text-[14px] leading-normal text-[var(--foreground)]">
+          <span
+            className="flex-shrink-0 w-6 h-6 rounded-full bg-[var(--accent)]/10 text-[var(--accent)] text-[12px] font-semibold flex items-center justify-center"
+            aria-hidden="true"
+          >
+            {i + 1}
+          </span>
+          <TermAwareText className="pt-0.5">{a}</TermAwareText>
+        </li>
+      ))}
+    </ol>
   );
 }
 
@@ -1411,6 +1607,26 @@ function PrepTips() {
       </div>
     </details>
   );
+}
+
+/** Set once a customer has seen how to move the model */
+const HINT_KEY = "assembly-model-hint:v1";
+
+function readHintSeen(): boolean {
+  try {
+    return localStorage.getItem(HINT_KEY) === "1";
+  } catch {
+    return true;
+  }
+}
+
+/** Wide enough for the card to sit beside the model, with everything open */
+const WIDE = "(min-width: 1024px)";
+
+function subscribeToWide(onChange: () => void): () => void {
+  const query = window.matchMedia(WIDE);
+  query.addEventListener("change", onChange);
+  return () => query.removeEventListener("change", onChange);
 }
 
 /** Where a cabinet's build progress is kept, so a customer can resume it */

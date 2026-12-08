@@ -346,6 +346,10 @@ export class AssemblyGuideController {
   // State
   private _currentStep = -1; // -1 = intro
   private _isAnimating = false;
+  /** The step change under way (its animations included), if any */
+  private _transition: Promise<void> | null = null;
+  /** Set to run the animations under way straight to their end */
+  private _skipping = false;
   private _activeSteps: AssemblyStep[] = [];
   private _assembledKeys: Set<string> = new Set(); // prefixes (legacy) or groupKeys (dynamic)
   private _cabinetSummary?: CabinetBuildSummary;
@@ -1906,7 +1910,7 @@ export class AssemblyGuideController {
       this._isAnimating = true;
       this.notifyListeners();
       const tick = (now: number) => {
-        const t = Math.min((now - start) / duration, 1);
+        const t = this._skipping ? 1 : Math.min((now - start) / duration, 1);
         this.setTilt(lerp(from, to, easeInOutCubic(t)));
         this.renderViewer();
         if (t < 1) {
@@ -2942,7 +2946,7 @@ export class AssemblyGuideController {
 
       const tick = (now: number) => {
         const elapsed = now - startTime;
-        const rawT = Math.min(elapsed / duration, 1);
+        const rawT = this._skipping ? 1 : Math.min(elapsed / duration, 1);
         const t = easeInOutCubic(rawT);
 
         for (const part of parts) {
@@ -3053,9 +3057,41 @@ export class AssemblyGuideController {
     }
   }
 
-  async next() {
-    if (this._isAnimating) return;
+  /**
+   * Finish the step change under way at once, its animations jumping to
+   * their end. A second tap while one is already being hurried is dropped.
+   */
+  private async hurry(): Promise<boolean> {
+    if (!this._transition) return true;
+    if (this._skipping) return false;
+    this._skipping = true;
+    try {
+      await this._transition;
+    } finally {
+      this._skipping = false;
+    }
+    return true;
+  }
 
+  /** Run a step change, remembered so a tap meanwhile can hurry it */
+  private async transition(change: () => Promise<void>): Promise<void> {
+    const run = change().finally(() => {
+      if (this._transition === run) this._transition = null;
+    });
+    this._transition = run;
+    await run;
+  }
+
+  /**
+   * The next step. Tapped while the model is still moving, the move
+   * finishes at once and the guide carries on, so no tap is ignored.
+   */
+  async next() {
+    if (!(await this.hurry())) return;
+    await this.transition(() => this.stepForward());
+  }
+
+  private async stepForward() {
     const nextStep = this._currentStep + 1;
 
     if (nextStep >= this._activeSteps.length) {
@@ -3119,8 +3155,9 @@ export class AssemblyGuideController {
     this.renderViewer();
   }
 
+  /** The step before; a move under way finishes first */
   async back() {
-    if (this._isAnimating) return;
+    if (!(await this.hurry())) return;
     if (this._currentStep <= 0) {
       this._currentStep = -1;
       this._assembledKeys.clear();
