@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
+import { useDialogFocus } from "@/lib/useDialogFocus";
 import { tokenize, type GlossaryEntry } from "@/lib/glossary";
 
 interface Props {
@@ -38,7 +39,7 @@ export function TermAwareText({ children, className }: Props) {
                 e.stopPropagation();
                 setActiveEntry(entry);
               }}
-              className="underline decoration-dotted decoration-[var(--accent)] underline-offset-[3px] text-[var(--foreground)] hover:decoration-solid transition-all cursor-help"
+              className="underline decoration-dotted decoration-[var(--accent)] underline-offset-[3px] text-[var(--foreground)] hover:decoration-solid cursor-help"
             >
               {seg.value}
             </button>
@@ -57,9 +58,9 @@ export function TermAwareText({ children, className }: Props) {
 }
 
 /**
- * Bottom-sheet popover for a glossary term.
- * Mobile-first: full-width card sliding up from the bottom on small
- * screens, centered modal on larger screens.
+ * Bottom sheet for a glossary term: full width on phones, a narrower card
+ * at the foot of the screen on larger ones. Escape or a tap outside closes
+ * it, and focus goes back to the term.
  */
 function GlossarySheet({
   entry,
@@ -68,21 +69,24 @@ function GlossarySheet({
   entry: GlossaryEntry;
   onClose: () => void;
 }) {
+  const sheetRef = useRef<HTMLDivElement>(null);
+  useDialogFocus(sheetRef, true, onClose);
   return (
     <div
-      className="fixed inset-0 z-[60] flex items-end sm:items-center justify-center"
+      className="fixed inset-0 z-[60] flex items-end justify-center"
       role="dialog"
       aria-modal="true"
       aria-label={`Definition of ${entry.label}`}
       onClick={onClose}
     >
       {/* Backdrop */}
-      <div className="absolute inset-0 bg-black/30 backdrop-blur-[2px]" />
+      <div className="absolute inset-0 bg-black/30" />
 
       {/* Sheet content — stops click propagation so taps on the card don't dismiss. */}
       <div
+        ref={sheetRef}
         onClick={(e) => e.stopPropagation()}
-        className="relative w-full sm:w-auto sm:max-w-md sm:mx-4 sm:rounded-2xl rounded-t-2xl bg-[var(--card-bg)] shadow-[0_-8px_40px_rgba(0,0,0,0.18)] sm:shadow-[0_8px_40px_rgba(0,0,0,0.18)] border border-[var(--sidebar-border)]/50 overflow-hidden animate-slide-up"
+        className="relative w-full sm:max-w-md sm:mx-4 sm:mb-6 sm:rounded-2xl rounded-t-2xl bg-[var(--card-bg)] shadow-[0_-8px_40px_rgba(0,0,0,0.06)] border border-[var(--sidebar-border)] overflow-hidden animate-slide-up"
       >
         {/* Drag handle (mobile visual cue) */}
         <div className="sm:hidden flex justify-center pt-2.5 pb-1">
@@ -91,13 +95,14 @@ function GlossarySheet({
 
         <div className="px-5 pb-5 pt-3 sm:pt-5">
           <div className="flex items-start justify-between gap-3 mb-2">
-            <h3 className="text-[16px] font-semibold text-[var(--foreground)]">
+            <h3 className="text-[18px] font-semibold text-[var(--foreground)]">
               {entry.label}
             </h3>
             <button
               onClick={onClose}
               aria-label="Close"
-              className="flex-shrink-0 w-8 h-8 -mt-1 -mr-1 rounded-full hover:bg-[var(--muted)]/15 flex items-center justify-center text-[var(--muted)] active:scale-90 transition-all"
+              data-tip="Close"
+              className="tip tip-left flex-shrink-0 w-11 h-11 -mt-2.5 -mr-2.5 rounded-full hover:bg-[var(--muted)]/15 flex items-center justify-center text-[var(--muted)] active:scale-90 transition-transform"
             >
               <svg
                 className="w-4 h-4"
@@ -115,7 +120,7 @@ function GlossarySheet({
             </button>
           </div>
 
-          <p className="text-[14px] text-[var(--muted)] leading-relaxed">
+          <p className="text-[16px] text-[var(--muted)] leading-normal">
             {entry.description}
           </p>
         </div>

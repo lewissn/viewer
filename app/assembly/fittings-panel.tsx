@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
+import { useDialogFocus } from "@/lib/useDialogFocus";
 import {
   groupByCategory,
   type ResolvedFitting,
@@ -59,7 +60,7 @@ function FittingCategory({
     <div>
       <button
         onClick={() => setExpanded((e) => !e)}
-        className="flex items-center w-full gap-2 rounded-lg px-3 py-2 text-[14px] text-[var(--foreground)] hover:bg-black/5 dark:hover:bg-white/10 transition-colors active:scale-[0.98]"
+        className="flex items-center w-full gap-2 rounded-lg px-3 py-2 text-[14px] text-[var(--foreground)] hover:bg-black/5 dark:hover:bg-white/10 active:scale-[0.98]"
         style={{ paddingLeft: 12 }}
       >
         <svg
@@ -87,7 +88,7 @@ function FittingCategory({
             <li key={item.partId}>
               <button
                 onClick={() => onSelect(item)}
-                className="flex items-center w-full gap-2 rounded-lg px-3 py-1.5 text-[13px] text-[var(--muted)] hover:bg-black/5 dark:hover:bg-white/10 transition-colors active:scale-[0.98]"
+                className="flex items-center w-full gap-2 rounded-lg px-3 py-1.5 text-[14px] text-[var(--muted)] hover:bg-black/5 dark:hover:bg-white/10 active:scale-[0.98]"
                 style={{ paddingLeft: 28 }}
               >
                 <span className="flex-1 text-left truncate">
@@ -112,19 +113,25 @@ function FittingModal({
   fitting: ResolvedFitting;
   onClose: () => void;
 }) {
+  // A panel from the right: Escape, or a tap on the dimmed page, closes it
+  const panelRef = useRef<HTMLDivElement>(null);
+  useDialogFocus(panelRef, true, onClose);
   return (
-    <div
-      className="fixed inset-0 z-[60] flex items-center justify-center px-4"
-      onClick={(e) => {
-        if (e.target === e.currentTarget) onClose();
-      }}
-    >
-      <div className="absolute inset-0 bg-black/40 backdrop-blur-sm" />
-      <div className="relative bg-[var(--card-bg)] rounded-2xl shadow-2xl max-w-md w-full p-6 animate-scale-in border border-[var(--sidebar-border)]/50">
+    <div className="fixed inset-0 z-[60] flex justify-end">
+      <div className="absolute inset-0 bg-black/40" onClick={onClose} />
+      <div
+        ref={panelRef}
+        role="dialog"
+        aria-modal="true"
+        aria-label="Fitting details"
+        className="relative bg-[var(--card-bg)] shadow-[0_8px_40px_rgba(0,0,0,0.06)] max-w-md w-full h-full overflow-y-auto p-6 animate-slide-in-right border-l border-[var(--sidebar-border)]"
+      >
         {/* Close button */}
         <button
           onClick={onClose}
-          className="absolute top-4 right-4 flex items-center justify-center w-8 h-8 rounded-lg hover:bg-black/5 dark:hover:bg-white/10 transition-colors active:scale-95"
+          aria-label="Close"
+          data-tip="Close"
+          className="tip tip-left absolute top-3 right-3 flex items-center justify-center w-11 h-11 rounded-lg hover:bg-black/5 dark:hover:bg-white/10 active:scale-95"
         >
           <svg
             className="w-4 h-4 text-[var(--muted)]"
@@ -142,7 +149,7 @@ function FittingModal({
         </button>
 
         {/* Category badge */}
-        <span className="inline-block rounded-md bg-black/5 dark:bg-white/10 px-2 py-0.5 text-[11px] text-[var(--muted)] font-medium uppercase tracking-wider mb-3">
+        <span className="block text-[12px] text-[var(--muted)] font-medium uppercase tracking-wider mb-2">
           {fitting.category}
         </span>
 
@@ -157,14 +164,14 @@ function FittingModal({
         </p>
 
         {/* Description */}
-        <p className="text-[14px] text-[var(--muted)] leading-relaxed">
+        <p className="text-[14px] text-[var(--muted)] leading-normal">
           {fitting.description}
         </p>
 
         {/* Done button */}
         <button
           onClick={onClose}
-          className="mt-6 w-full rounded-xl bg-black/5 dark:bg-white/10 px-4 py-2.5 text-[14px] font-medium text-[var(--foreground)] hover:opacity-90 transition-all active:scale-[0.98]"
+          className="mt-6 w-full rounded-xl bg-black/5 dark:bg-white/10 px-4 py-2.5 text-[14px] font-medium text-[var(--foreground)] hover:opacity-90 transition-[opacity,transform] active:scale-[0.98]"
         >
           Done
         </button>
