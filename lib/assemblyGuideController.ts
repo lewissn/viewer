@@ -298,6 +298,16 @@ function matchesPrefix(nodeName: string, prefix: string): boolean {
   return normalizePartName(nodeName).startsWith(normalizePartName(prefix));
 }
 
+/**
+ * How long a model animation runs: as asked, or a single frame when the
+ * customer has asked their device for reduced motion, so parts move straight
+ * into place instead of gliding.
+ */
+function motionMs(ms: number): number {
+  if (typeof window === "undefined" || !window.matchMedia) return ms;
+  return window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 1 : ms;
+}
+
 function easeInOutCubic(t: number): number {
   return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
 }
@@ -1887,6 +1897,7 @@ export class AssemblyGuideController {
 
   /** Turn the model to a new tip over a moment, then re-frame it */
   private animateTilt(to: number, duration = 900): Promise<void> {
+    duration = motionMs(duration);
     const from = this._tilt;
     if (!this._pose || from === to) return Promise.resolve();
     return new Promise((resolve) => {
@@ -2919,6 +2930,7 @@ export class AssemblyGuideController {
     toPositions: Map<PartMesh, Vec3>,
     duration: number
   ): Promise<void> {
+    duration = motionMs(duration);
     return new Promise((resolve) => {
       if (this.animationFrameId !== null) {
         cancelAnimationFrame(this.animationFrameId);

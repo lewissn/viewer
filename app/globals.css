@@ -5,9 +5,9 @@
 .light {
   --background: #f8f6f3;
   --foreground: #1d1d1f;
-  --sidebar-bg: rgba(255, 255, 255, 0.92);
+  --sidebar-bg: #ffffff;
   --sidebar-border: #e8e6e3;
-  --card-bg: rgba(255, 255, 255, 0.92);
+  --card-bg: #ffffff;
   --muted: #6b6b6d;
   --accent: #0071e3;
   --accent-warm: #c45a2a;
@@ -18,9 +18,9 @@
 .dark {
   --background: #1a1a1c;
   --foreground: #f5f5f7;
-  --sidebar-bg: rgba(38, 38, 40, 0.95);
+  --sidebar-bg: #262628;
   --sidebar-border: #3a3a3c;
-  --card-bg: rgba(38, 38, 40, 0.95);
+  --card-bg: #262628;
   --muted: #a1a1a6;
   --accent: #0a84ff;
   --accent-warm: #e07040;
@@ -57,7 +57,21 @@ body {
 }
 
 .animate-slide-in {
-  animation: slide-in-left 0.25s cubic-bezier(0.32, 0.72, 0, 1);
+  animation: slide-in-left 200ms cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+/* Panel from the right (fitting details, installation guides) */
+@keyframes slide-in-right {
+  from {
+    transform: translateX(100%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
+.animate-slide-in-right {
+  animation: slide-in-right 200ms cubic-bezier(0.32, 0.72, 0, 1);
 }
 
 /* Modal scale-in animation */
@@ -73,7 +87,7 @@ body {
 }
 
 .animate-scale-in {
-  animation: scale-in 0.2s cubic-bezier(0.32, 0.72, 0, 1);
+  animation: scale-in 200ms cubic-bezier(0.32, 0.72, 0, 1);
 }
 
 /* Bottom-sheet / glossary popover slide-up animation */
@@ -89,5 +103,63 @@ body {
 }
 
 .animate-slide-up {
-  animation: slide-up 0.22s cubic-bezier(0.32, 0.72, 0, 1);
+  animation: slide-up 200ms cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+/* Tooltip for icon-only buttons: the button's name, on hover and on
+   keyboard focus. Give the button data-tip and a matching aria-label.
+   Inside the components layer, so utilities such as "absolute" win. */
+@layer components {
+  .tip {
+    position: relative;
+  }
+
+  .tip::after {
+    content: attr(data-tip);
+    position: absolute;
+    top: calc(100% + 4px);
+    left: 50%;
+    transform: translateX(-50%);
+    padding: 4px 8px;
+    border-radius: 6px;
+    background: var(--foreground);
+    color: var(--background);
+    font-size: 12px;
+    line-height: 1.4;
+    font-weight: 500;
+    white-space: nowrap;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 150ms ease-out;
+    z-index: 70;
+  }
+
+  .tip.tip-left::after {
+    left: auto;
+    right: 0;
+    transform: none;
+  }
+
+  @media (hover: hover) {
+    .tip:hover::after {
+      opacity: 1;
+    }
+  }
+
+  .tip:focus-visible::after {
+    opacity: 1;
+  }
+}
+
+/* Customers who ask their device for less motion: no sliding, scaling or
+   spinning; things appear in place */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+    scroll-behavior: auto !important;
+  }
 }

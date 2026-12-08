@@ -1,6 +1,7 @@
 "use client";
 
-import { useState, useMemo } from "react";
+import { useState, useMemo, useRef } from "react";
+import { useDialogFocus } from "@/lib/useDialogFocus";
 import type { ResolvedFitting } from "@/lib/fittings";
 
 // ── Content types ──
@@ -297,7 +298,7 @@ export function InstallationPanel({ fittings = [] }: InstallationPanelProps) {
       <div>
         <button
           onClick={() => setExpanded((e) => !e)}
-          className="flex items-center w-full gap-2 rounded-lg px-3 py-2 text-[14px] text-[var(--foreground)] hover:bg-black/5 dark:hover:bg-white/10 transition-colors active:scale-[0.98]"
+          className="flex items-center w-full gap-2 rounded-lg px-3 py-2 text-[14px] text-[var(--foreground)] hover:bg-black/5 dark:hover:bg-white/10 active:scale-[0.98]"
           style={{ paddingLeft: 12 }}
         >
           <svg
@@ -325,7 +326,7 @@ export function InstallationPanel({ fittings = [] }: InstallationPanelProps) {
               <li key={guide.id}>
                 <button
                   onClick={() => setSelectedGuide(guide)}
-                  className="flex items-center w-full gap-2 rounded-lg px-3 py-1.5 text-[13px] text-[var(--muted)] hover:bg-black/5 dark:hover:bg-white/10 transition-colors active:scale-[0.98]"
+                  className="flex items-center w-full gap-2 rounded-lg px-3 py-1.5 text-[14px] text-[var(--muted)] hover:bg-black/5 dark:hover:bg-white/10 active:scale-[0.98]"
                   style={{ paddingLeft: 28 }}
                 >
                   <span className="flex-1 text-left truncate">
@@ -357,21 +358,27 @@ function GuideModal({
   guide: GuideItem;
   onClose: () => void;
 }) {
+  // A panel from the right: Escape, or a tap on the dimmed page, closes it
+  const panelRef = useRef<HTMLDivElement>(null);
+  useDialogFocus(panelRef, true, onClose);
   return (
-    <div
-      className="fixed inset-0 z-[60] flex items-center justify-center px-4"
-      onClick={(e) => {
-        if (e.target === e.currentTarget) onClose();
-      }}
-    >
-      <div className="absolute inset-0 bg-black/40 backdrop-blur-sm" />
+    <div className="fixed inset-0 z-[60] flex justify-end">
+      <div className="absolute inset-0 bg-black/40" onClick={onClose} />
 
-      <div className="relative bg-[var(--card-bg)] rounded-2xl shadow-2xl max-w-md w-full max-h-[80vh] flex flex-col animate-scale-in border border-[var(--sidebar-border)]/50">
+      <div
+        ref={panelRef}
+        role="dialog"
+        aria-modal="true"
+        aria-label={guide.label}
+        className="relative bg-[var(--card-bg)] shadow-[0_8px_40px_rgba(0,0,0,0.06)] max-w-md w-full h-full flex flex-col animate-slide-in-right border-l border-[var(--sidebar-border)]"
+      >
         {/* Header */}
         <div className="px-6 pt-6 pb-0 flex-shrink-0">
           <button
             onClick={onClose}
-            className="absolute top-4 right-4 flex items-center justify-center w-8 h-8 rounded-lg hover:bg-black/5 dark:hover:bg-white/10 transition-colors active:scale-95"
+            aria-label="Close"
+            data-tip="Close"
+            className="tip tip-left absolute top-3 right-3 flex items-center justify-center w-11 h-11 rounded-lg hover:bg-black/5 dark:hover:bg-white/10 active:scale-95"
           >
             <svg
               className="w-4 h-4 text-[var(--muted)]"
@@ -388,7 +395,7 @@ function GuideModal({
             </svg>
           </button>
 
-          <span className="inline-block rounded-md bg-black/5 dark:bg-white/10 px-2 py-0.5 text-[11px] text-[var(--muted)] font-medium uppercase tracking-wider mb-3">
+          <span className="block text-[12px] text-[var(--muted)] font-medium uppercase tracking-wider mb-2">
             {guide.badge}
           </span>
 
@@ -403,7 +410,7 @@ function GuideModal({
             {guide.sections.map((section, i) => (
               <div key={i}>
                 {section.heading && (
-                  <p className="text-[13px] font-semibold text-[var(--foreground)] mb-1.5">
+                  <p className="text-[14px] font-semibold text-[var(--foreground)] mb-1.5">
                     {section.heading}
                   </p>
                 )}
@@ -413,7 +420,7 @@ function GuideModal({
                     {section.bullets.map((bullet, j) => (
                       <li
                         key={j}
-                        className="flex items-start gap-2 text-[13px] text-[var(--muted)] leading-relaxed"
+                        className="flex items-start gap-2 text-[14px] text-[var(--muted)] leading-normal"
                       >
                         <span className="text-[var(--accent)] flex-shrink-0 mt-0.5">
                           •
@@ -426,7 +433,7 @@ function GuideModal({
 
                 {section.note && (
                   <div
-                    className={`rounded-lg px-3 py-2.5 text-[12px] leading-relaxed ${
+                    className={`rounded-lg px-3 py-2.5 text-[12px] leading-normal ${
                       section.note.type === "warning"
                         ? "bg-amber-500/10 text-amber-700 dark:text-amber-400"
                         : "bg-blue-500/10 text-blue-700 dark:text-blue-400"
@@ -444,7 +451,7 @@ function GuideModal({
         <div className="px-6 pt-2 pb-6 flex-shrink-0">
           <button
             onClick={onClose}
-            className="w-full rounded-xl bg-black/5 dark:bg-white/10 px-4 py-2.5 text-[14px] font-medium text-[var(--foreground)] hover:opacity-90 transition-all active:scale-[0.98]"
+            className="w-full rounded-xl bg-black/5 dark:bg-white/10 px-4 py-2.5 text-[14px] font-medium text-[var(--foreground)] hover:opacity-90 transition-[opacity,transform] active:scale-[0.98]"
           >
             Done
           </button>

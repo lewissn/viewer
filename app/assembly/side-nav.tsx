@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useCallback, useEffect } from "react";
+import { useState, useCallback, useEffect, useRef } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname, useSearchParams } from "next/navigation";
@@ -13,6 +13,7 @@ import type { ResolvedFitting } from "@/lib/fittings";
 import { FittingsPanel } from "./fittings-panel";
 import { InstallationPanel } from "./installation-panel";
 import { useTheme } from "@/lib/theme-context";
+import { useDialogFocus } from "@/lib/useDialogFocus";
 
 interface SideNavProps {
   /** Override default navigation sections (e.g. for project context) */
@@ -31,7 +32,7 @@ export function DesktopSidebar({
   activeId,
 }: SideNavProps = {}) {
   return (
-    <aside className="hidden lg:flex flex-col w-[280px] h-screen flex-shrink-0 bg-[var(--sidebar-bg)] backdrop-blur-xl border-r border-[var(--sidebar-border)] overflow-y-auto transition-colors">
+    <aside className="hidden lg:flex flex-col w-[280px] h-screen flex-shrink-0 bg-[var(--sidebar-bg)] border-r border-[var(--sidebar-border)] overflow-y-auto">
       <SidebarHeader />
       <NavContent
         sections={sections}
@@ -65,7 +66,7 @@ function SidebarHeader() {
       <button
         onClick={toggleTheme}
         aria-label={`Switch to ${theme === "light" ? "dark" : "light"} mode`}
-        className="mt-3 flex items-center gap-2 rounded-lg px-3 py-2 text-[13px] text-[var(--muted)] hover:bg-black/5 dark:hover:bg-white/10 transition-colors"
+        className="mt-3 flex items-center gap-2 min-h-11 rounded-lg px-3 text-[14px] text-[var(--muted)] hover:bg-black/5 dark:hover:bg-white/10"
       >
         {theme === "light" ? <SunIcon /> : <MoonIcon />}
         {theme === "light" ? "Dark mode" : "Light mode"}
@@ -82,15 +83,7 @@ export function MobileNav({
   activeId,
 }: SideNavProps = {}) {
   const [open, setOpen] = useState(false);
-
-  useEffect(() => {
-    if (!open) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setOpen(false);
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [open]);
+  const panelRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (open) {
@@ -104,13 +97,17 @@ export function MobileNav({
   }, [open]);
 
   const close = useCallback(() => setOpen(false), []);
+  // Focus into the menu, Tab kept inside, Escape closes, focus back after
+  useDialogFocus(panelRef, open, close);
 
   return (
     <>
       <button
         onClick={() => setOpen(true)}
-        aria-label="Open navigation menu"
-        className="lg:hidden flex items-center justify-center w-9 h-9 rounded-xl backdrop-blur-xl bg-[var(--card-bg)] shadow-[0_1px_8px_rgba(0,0,0,0.08)] hover:opacity-90 transition-all active:scale-95"
+        aria-label="Open menu"
+        aria-expanded={open}
+        data-tip="Open menu"
+        className="tip lg:hidden flex items-center justify-center w-11 h-11 rounded-xl border border-[var(--sidebar-border)] bg-[var(--card-bg)] shadow-[0_1px_8px_rgba(0,0,0,0.06)] hover:opacity-90 transition-[opacity,transform] active:scale-95"
       >
         <HamburgerIcon />
       </button>
@@ -118,16 +115,22 @@ export function MobileNav({
       {open && (
         <div className="lg:hidden fixed inset-0 z-50 flex">
           <div
-            className="absolute inset-0 bg-black/30 backdrop-blur-sm"
+            className="absolute inset-0 bg-black/30"
             onClick={close}
           />
-          <div className="relative w-[300px] max-w-[85vw] h-full bg-[var(--sidebar-bg)] backdrop-blur-xl shadow-2xl overflow-y-auto animate-slide-in">
+          <div
+            ref={panelRef}
+            role="dialog"
+            aria-modal="true"
+            aria-label="Menu"
+            className="relative w-[300px] max-w-[85vw] h-full bg-[var(--sidebar-bg)] shadow-[0_8px_40px_rgba(0,0,0,0.06)] overflow-y-auto animate-slide-in">
             <div className="sticky top-0 z-10 bg-[var(--sidebar-bg)] border-b border-[var(--sidebar-border)] pr-12">
               <SidebarHeader />
               <button
                 onClick={close}
                 aria-label="Close menu"
-                className="absolute top-4 right-4 flex items-center justify-center w-8 h-8 rounded-lg hover:bg-black/5 dark:hover:bg-white/10 transition-colors"
+                data-tip="Close menu"
+                className="tip tip-left absolute top-3 right-3 flex items-center justify-center w-11 h-11 rounded-lg hover:bg-black/5 dark:hover:bg-white/10"
               >
                 <CloseIcon />
               </button>
@@ -171,7 +174,7 @@ function NavContent({
             <div key="fittings-and-installation">
               {hasFittings ? (
                 <div className="mb-3">
-                  <h3 className="px-3 pb-1 text-[11px] font-semibold text-[var(--muted)] uppercase tracking-wider">
+                  <h3 className="px-3 pb-1 text-[12px] font-semibold text-[var(--muted)] uppercase tracking-wider">
                     Included Fittings
                   </h3>
                   <FittingsPanel fittings={fittings!} />
@@ -184,7 +187,7 @@ function NavContent({
                 />
               )}
               <div className="mb-3">
-                <h3 className="px-3 pb-1 text-[11px] font-semibold text-[var(--muted)] uppercase tracking-wider">
+                <h3 className="px-3 pb-1 text-[12px] font-semibold text-[var(--muted)] uppercase tracking-wider">
                   Installation &amp; Finishing
                 </h3>
                 <InstallationPanel fittings={fittings} />
@@ -216,7 +219,7 @@ function SectionBlock({
 }) {
   return (
     <div className="mb-3">
-      <h3 className="px-3 pb-1 text-[11px] font-semibold text-[var(--muted)] uppercase tracking-wider">
+      <h3 className="px-3 pb-1 text-[12px] font-semibold text-[var(--muted)] uppercase tracking-wider">
         {section.title}
       </h3>
       <ul className="flex flex-col">
@@ -265,7 +268,7 @@ function NavItemRow({
       <li>
         <button
           onClick={() => setExpanded((e) => !e)}
-          className="flex items-center w-full gap-2 rounded-lg px-3 py-2 text-[14px] text-[var(--foreground)] hover:bg-black/5 dark:hover:bg-white/10 transition-colors active:scale-[0.98]"
+          className="flex items-center w-full gap-2 rounded-lg px-3 min-h-11 text-[14px] text-[var(--foreground)] hover:bg-black/5 dark:hover:bg-white/10 active:scale-[0.98]"
           style={{ paddingLeft }}
         >
           <ChevronIcon expanded={expanded} />
@@ -296,7 +299,7 @@ function NavItemRow({
           target="_blank"
           rel="noopener noreferrer"
           onClick={onNavigate}
-          className="flex items-center gap-2 rounded-lg px-3 py-2 text-[14px] text-[var(--foreground)] hover:bg-black/5 dark:hover:bg-white/10 transition-colors active:scale-[0.98]"
+          className="flex items-center gap-2 rounded-lg px-3 min-h-11 text-[14px] text-[var(--foreground)] hover:bg-black/5 dark:hover:bg-white/10 active:scale-[0.98]"
           style={{ paddingLeft }}
         >
           <PdfIcon />
@@ -315,7 +318,7 @@ function NavItemRow({
           target="_blank"
           rel="noopener noreferrer"
           onClick={onNavigate}
-          className="flex items-center gap-2 rounded-lg px-3 py-2 text-[14px] text-[var(--foreground)] hover:bg-black/5 dark:hover:bg-white/10 transition-colors active:scale-[0.98]"
+          className="flex items-center gap-2 rounded-lg px-3 min-h-11 text-[14px] text-[var(--foreground)] hover:bg-black/5 dark:hover:bg-white/10 active:scale-[0.98]"
           style={{ paddingLeft }}
         >
           <span>{item.label}</span>
@@ -332,7 +335,7 @@ function NavItemRow({
       <Link
         href={item.href}
         onClick={onNavigate}
-        className="flex items-center gap-2 rounded-lg px-3 py-2 text-[14px] text-[var(--foreground)] hover:bg-black/5 dark:hover:bg-white/10 transition-colors active:scale-[0.98]"
+        className="flex items-center gap-2 rounded-lg px-3 min-h-11 text-[14px] text-[var(--foreground)] hover:bg-black/5 dark:hover:bg-white/10 active:scale-[0.98]"
         style={{ paddingLeft }}
       >
         <span

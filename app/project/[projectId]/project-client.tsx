@@ -209,7 +209,7 @@ export default function ProjectClient({ project }: Props) {
           if (!current()) return;
           setLoading(false);
           setLoadError(
-            "Failed to load the 3D model. Please try again later."
+            "The 3D model didn't load, so the steps can't be shown. Check your connection and try again."
           );
         },
       });
@@ -423,16 +423,9 @@ export default function ProjectClient({ project }: Props) {
     setResumeStep(null);
   }
 
+  // Only dismisses the offer: the saved step is replaced once they start
+  // building, and stays (offered again next visit) if they leave instead
   function handleStartOver() {
-    if (activeCabinet) {
-      try {
-        if (typeof window !== "undefined") {
-          localStorage.removeItem(progressKey(activeCabinet.cabinetId));
-        }
-      } catch {
-        // Non-critical
-      }
-    }
     setResumeStep(null);
   }
 
@@ -465,7 +458,7 @@ export default function ProjectClient({ project }: Props) {
     !!currentStepData?.faceDown && (stepIndex === 0 || !state.activeSteps[stepIndex - 1]?.faceDown);
 
   return (
-    <div className="flex w-screen h-screen bg-[var(--background)] overflow-hidden transition-colors">
+    <div className="flex w-screen h-screen bg-[var(--background)] overflow-hidden">
       {/* Desktop sidebar */}
       <DesktopSidebar
         sections={navSections}
@@ -483,7 +476,7 @@ export default function ProjectClient({ project }: Props) {
               fittings={activeCabinet?.erpFittings}
               activeId={activeCabinet?.cabinetId}
             />
-            <div className="backdrop-blur-xl bg-[var(--card-bg)] rounded-xl px-4 py-2 shadow-[0_1px_8px_rgba(0,0,0,0.08)] flex items-center min-w-0 max-w-[70vw] sm:max-w-md">
+            <div className="bg-[var(--card-bg)] rounded-xl px-4 py-2 shadow-[0_1px_8px_rgba(0,0,0,0.06)] flex items-center min-w-0 max-w-[70vw] sm:max-w-md">
               <span className="text-[14px] font-medium text-[var(--foreground)] truncate">
                 {cabinetTitle}
               </span>
@@ -494,9 +487,9 @@ export default function ProjectClient({ project }: Props) {
             <div className="pointer-events-auto">
               <button
                 onClick={handleReopen}
-                className="flex items-center gap-1.5 h-9 px-3 rounded-xl backdrop-blur-xl bg-[var(--card-bg)] text-[var(--foreground)] shadow-[0_1px_8px_rgba(0,0,0,0.08)] hover:opacity-90 transition-all active:scale-95 text-[13px] font-medium"
+                className="flex items-center gap-1.5 h-11 px-4 rounded-xl bg-[var(--card-bg)] border border-[var(--sidebar-border)] text-[var(--foreground)] shadow-[0_1px_8px_rgba(0,0,0,0.06)] hover:opacity-90 transition-[opacity,transform] active:scale-95 text-[14px] font-medium"
               >
-                Guide
+                Show guide
               </button>
             </div>
           )}
@@ -506,21 +499,19 @@ export default function ProjectClient({ project }: Props) {
             has to find them in the sidebar (hidden behind a menu on phones). */}
         {!hasCabinet && !loading && (
           <div className="absolute inset-0 z-10 flex items-center justify-center px-4 pt-16 pb-6">
-            <div className="bg-[var(--card-bg)] rounded-2xl shadow-[0_8px_40px_rgba(0,0,0,0.12)] max-w-lg w-full max-h-full overflow-y-auto animate-scale-in border border-[var(--sidebar-border)]/50">
+            <div className="bg-[var(--card-bg)] rounded-2xl shadow-[0_8px_40px_rgba(0,0,0,0.06)] max-w-lg w-full max-h-full overflow-y-auto animate-scale-in border border-[var(--sidebar-border)]">
               <div className="px-6 pt-6 pb-4">
                 <p className="text-[12px] font-medium text-[var(--accent)] uppercase tracking-wider mb-1">
                   Assembly Guide
                 </p>
-                <h2 className="text-[22px] font-semibold text-[var(--foreground)]">
+                <h2 className="text-[24px] font-semibold text-[var(--foreground)]">
                   Welcome{project.customerName ? `, ${project.customerName}` : ""}!
                 </h2>
                 <p className="mt-1 text-[14px] text-[var(--muted)]">
                   {project.projectName}
                 </p>
-                <p className="mt-3 text-[12px] leading-snug text-[var(--muted)]">
-                  <span className="mr-1.5 inline-block rounded px-1.5 py-px text-[10px] font-semibold uppercase tracking-wider bg-[var(--accent)]/10 text-[var(--accent)]">
-                    Beta
-                  </span>
+                <p className="mt-3 text-[14px] leading-normal text-[var(--muted)]">
+                  <span className="mr-1 font-semibold text-[var(--accent)]">Beta.</span>
                   These guides are generated from your cabinet&apos;s design. If a step doesn&apos;t
                   look right, go by the model and let us know.
                 </p>
@@ -540,11 +531,21 @@ export default function ProjectClient({ project }: Props) {
 
         {/* Loading state */}
         {loading && (
-          <div className="absolute inset-0 z-30 flex flex-col items-center justify-center bg-[var(--background)]">
-            <div className="w-8 h-8 border-[3px] border-[var(--muted)]/30 border-t-[var(--accent)] rounded-full animate-spin" />
-            <p className="mt-4 text-[14px] text-[var(--muted)]">
-              Loading 3D model...
-            </p>
+          <div className="absolute inset-0 z-30" aria-busy="true" aria-live="polite">
+            {/* The guide card's shape while the model loads, where it will appear */}
+            <div className="absolute bottom-4 sm:bottom-6 left-1/2 -translate-x-1/2 w-[calc(100%-2rem)] sm:w-[400px] lg:left-auto lg:right-6 lg:translate-x-0 lg:w-[380px] bg-[var(--card-bg)] rounded-2xl border border-[var(--sidebar-border)] px-5 py-4">
+              <div className="flex gap-1">
+                {Array.from({ length: 6 }, (_, i) => (
+                  <div key={i} className="h-1.5 flex-1 rounded-full bg-[var(--muted)]/20" />
+                ))}
+              </div>
+              <p className="mt-4 text-[14px] text-[var(--muted)]">Loading the 3D model…</p>
+              <div className="mt-3 h-4 w-3/4 rounded bg-[var(--muted)]/15 animate-pulse" />
+              <div className="mt-2 h-4 w-1/2 rounded bg-[var(--muted)]/15 animate-pulse" />
+              <div className="mt-6 flex justify-end">
+                <div className="h-11 w-32 rounded-full bg-[var(--muted)]/15 animate-pulse" />
+              </div>
+            </div>
           </div>
         )}
 
@@ -566,9 +567,17 @@ export default function ProjectClient({ project }: Props) {
                 />
               </svg>
             </div>
-            <p className="text-[15px] text-[var(--foreground)] font-medium text-center">
+            <p className="text-[16px] text-[var(--foreground)] font-medium text-center max-w-[40ch]">
               {loadError}
             </p>
+            {activeCabinet && (
+              <button
+                onClick={() => loadCabinet(activeCabinet)}
+                className="mt-4 h-11 px-6 rounded-full bg-[var(--accent)] text-white text-[14px] font-medium hover:opacity-90 transition-[opacity,transform] active:scale-95"
+              >
+                Try again
+              </button>
+            )}
           </div>
         )}
 
@@ -599,23 +608,24 @@ export default function ProjectClient({ project }: Props) {
             className="absolute top-16 -translate-x-1/2 z-30 max-w-[calc(100%-2rem)] sm:max-w-md"
             style={{ left: `calc((100% - ${inset.right}px) / 2)` }}
           >
-            <div className="backdrop-blur-xl bg-[var(--card-bg)] rounded-2xl shadow-[0_4px_24px_rgba(0,0,0,0.12)] border border-[var(--sidebar-border)]/50 px-4 py-2.5 flex items-center gap-3">
+            <div className="bg-[var(--card-bg)] rounded-2xl shadow-[0_4px_24px_rgba(0,0,0,0.06)] border border-[var(--sidebar-border)] px-4 py-2.5 flex items-center gap-3">
               <div className="flex-1 min-w-0">
-                <p className="text-[13px] font-semibold text-[var(--foreground)] truncate">
+                <p className="text-[14px] font-semibold text-[var(--foreground)] truncate">
                   {tappedPart.name}
                 </p>
                 {(tappedPart.width > 0 ||
                   tappedPart.height > 0 ||
                   tappedPart.depth > 0) && (
-                  <p className="text-[11px] text-[var(--muted)]">
+                  <p className="text-[12px] text-[var(--muted)]">
                     {tappedPart.width} × {tappedPart.height} × {tappedPart.depth} mm
                   </p>
                 )}
               </div>
               <button
                 onClick={() => setTappedPart(null)}
-                aria-label="Dismiss"
-                className="flex-shrink-0 w-7 h-7 rounded-full hover:bg-[var(--muted)]/15 flex items-center justify-center text-[var(--muted)] active:scale-90 transition-all"
+                aria-label="Close part details"
+                data-tip="Close part details"
+                className="tip tip-left flex-shrink-0 w-11 h-11 -mr-2 rounded-full hover:bg-[var(--muted)]/15 flex items-center justify-center text-[var(--muted)] active:scale-90 transition-[opacity,transform]"
               >
                 <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                   <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
@@ -631,32 +641,34 @@ export default function ProjectClient({ project }: Props) {
             className="absolute top-16 -translate-x-1/2 z-40 w-[calc(100%-2rem)] sm:w-auto sm:max-w-md"
             style={{ left: `calc((100% - ${inset.right}px) / 2)` }}
           >
-            <div className="backdrop-blur-xl bg-[var(--card-bg)] rounded-2xl shadow-[0_8px_40px_rgba(0,0,0,0.12)] border border-[var(--sidebar-border)]/50 px-4 py-3 flex items-center gap-3">
-              <div className="flex-shrink-0 w-8 h-8 rounded-full bg-[var(--accent)]/10 flex items-center justify-center">
+            <div className="bg-[var(--card-bg)] rounded-2xl shadow-[0_8px_40px_rgba(0,0,0,0.06)] border border-[var(--sidebar-border)] px-4 py-3 flex flex-wrap items-center gap-x-3 gap-y-2">
+              <div className="hidden sm:flex flex-shrink-0 w-8 h-8 rounded-full bg-[var(--accent)]/10 items-center justify-center">
                 <svg className="w-4 h-4 text-[var(--accent)]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                   <path strokeLinecap="round" strokeLinejoin="round" d="M3 12a9 9 0 1018 0 9 9 0 00-18 0zm9-5v5l3 2" />
                 </svg>
               </div>
-              <div className="flex-1 min-w-0">
-                <p className="text-[13px] font-medium text-[var(--foreground)] leading-tight">
+              <div className="flex-1 min-w-[12rem]">
+                <p className="text-[14px] font-medium text-[var(--foreground)] leading-tight">
                   Continue from step {resumeStep + 1}?
                 </p>
-                <p className="text-[11px] text-[var(--muted)] mt-0.5">
+                <p className="text-[14px] text-[var(--muted)] mt-0.5">
                   We saved your progress on this cabinet.
                 </p>
               </div>
+              <div className="flex items-center gap-2 ml-auto">
               <button
                 onClick={handleStartOver}
-                className="text-[12px] font-medium text-[var(--muted)] hover:text-[var(--foreground)] transition-colors px-2 py-1.5"
+                className="min-h-11 text-[14px] font-medium text-[var(--muted)] hover:text-[var(--foreground)] px-2"
               >
                 Start over
               </button>
               <button
                 onClick={handleResume}
-                className="text-[12px] font-medium text-white bg-[var(--accent)] rounded-full px-3 py-1.5 hover:opacity-90 transition-opacity active:scale-95"
+                className="h-11 text-[14px] font-medium text-white bg-[var(--accent)] rounded-full px-4 hover:opacity-90 transition-[opacity,transform] active:scale-95"
               >
                 Resume
               </button>
+              </div>
             </div>
           </div>
         )}
@@ -667,22 +679,18 @@ export default function ProjectClient({ project }: Props) {
             ref={cardRef}
             className="absolute bottom-4 sm:bottom-6 left-1/2 -translate-x-1/2 z-40 w-[calc(100%-2rem)] sm:w-[400px] lg:left-auto lg:right-6 lg:translate-x-0 lg:w-[380px]"
           >
-            <div className="backdrop-blur-xl bg-[var(--card-bg)] rounded-2xl shadow-[0_8px_40px_rgba(0,0,0,0.12)] overflow-y-auto max-h-[70vh] lg:max-h-[calc(100vh-6.5rem)] border border-[var(--sidebar-border)]/50">
+            <div className="bg-[var(--card-bg)] rounded-2xl shadow-[0_8px_40px_rgba(0,0,0,0.06)] overflow-y-auto max-h-[70vh] lg:max-h-[calc(100vh-6.5rem)] border border-[var(--sidebar-border)]">
               {/* Progress bar */}
               {state.totalSteps > 0 && (
                 <div className="flex gap-1 px-5 pt-4">
                   {state.activeSteps.map((_, i) => (
                     <div
                       key={i}
-                      className="h-1.5 flex-1 rounded-full transition-all duration-300"
+                      className="h-1.5 flex-1 rounded-full transition-[opacity,transform] duration-300"
                       style={{
                         backgroundColor:
                           i <= stepIndex ? "var(--accent)" : "var(--muted)",
                         opacity: i <= stepIndex ? 1 : 0.35,
-                        boxShadow:
-                          i === stepIndex
-                            ? "0 0 8px rgba(0, 113, 227, 0.4)"
-                            : "none",
                       }}
                     />
                   ))}
@@ -693,7 +701,7 @@ export default function ProjectClient({ project }: Props) {
                 {/* Intro state — context-aware build summary */}
                 {isIntro && (
                   <>
-                    <h3 className="text-[17px] font-semibold text-[var(--foreground)] mb-0.5">
+                    <h3 className="text-[18px] font-semibold text-[var(--foreground)] mb-0.5">
                       {cabinetTitle}
                     </h3>
 
@@ -704,14 +712,14 @@ export default function ProjectClient({ project }: Props) {
                         {/* Build overview */}
                         {state.cabinetSummary.features.length > 0 && (
                           <div>
-                            <p className="text-[11px] font-semibold text-[var(--muted)] uppercase tracking-wider mb-1.5">
-                              Build Overview
+                            <p className="text-[12px] font-semibold text-[var(--muted)] uppercase tracking-wider mb-1.5">
+                              Build overview
                             </p>
                             <ul className="space-y-0.5">
                               {state.cabinetSummary.features.map((f, i) => (
                                 <li
                                   key={i}
-                                  className="flex items-center gap-2 text-[13px] text-[var(--foreground)]"
+                                  className="flex items-center gap-2 text-[14px] text-[var(--foreground)]"
                                 >
                                   <svg className="w-3 h-3 text-[var(--accent)] flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={3}>
                                     <path strokeLinecap="round" strokeLinejoin="round" d="M4.5 12.75l6 6 9-13.5" />
@@ -730,23 +738,23 @@ export default function ProjectClient({ project }: Props) {
 
                         {/* Estimate + difficulty */}
                         <div className="flex items-center gap-3">
-                          <span className="text-[12px] text-[var(--muted)]">
-                            ~{state.cabinetSummary.estimatedMinutes} mins
+                          <span className="text-[14px] text-[var(--muted)]">
+                            About {state.cabinetSummary.estimatedMinutes} minutes ·{" "}
+                            <DifficultyLabel level={state.cabinetSummary.difficulty} />
                           </span>
-                          <DifficultyBadge level={state.cabinetSummary.difficulty} />
                         </div>
 
                         {/* Conditional notes */}
                         {state.cabinetSummary.notes.length > 0 && (
                           <div>
-                            <p className="text-[11px] font-semibold text-[var(--muted)] uppercase tracking-wider mb-1.5">
+                            <p className="text-[12px] font-semibold text-[var(--muted)] uppercase tracking-wider mb-1.5">
                               Important
                             </p>
                             <ul className="space-y-1">
                               {state.cabinetSummary.notes.map((note, i) => (
                                 <li
                                   key={i}
-                                  className="flex items-start gap-2 text-[12px] text-[var(--muted)] leading-snug"
+                                  className="flex items-start gap-2 text-[14px] text-[var(--muted)] leading-normal"
                                 >
                                   <span className="text-amber-500 flex-shrink-0 mt-px">•</span>
                                   {note}
@@ -757,25 +765,25 @@ export default function ProjectClient({ project }: Props) {
                         )}
                       </div>
                     ) : (
-                      <p className="text-[14px] text-[var(--muted)] leading-relaxed mb-4">
+                      <p className="text-[14px] text-[var(--muted)] leading-normal mb-4">
                         Follow the step-by-step guide to assemble your cabinet.
                         Each step highlights the parts to fit.
                       </p>
                     )}
 
-                    <div className="flex items-center justify-between">
+                    <div className="sticky bottom-0 -mx-5 -mb-4 px-5 pt-2 pb-4 bg-[var(--card-bg)] border-t border-[var(--sidebar-border)] flex items-center justify-between">
                       <button
                         onClick={handleClose}
-                        className="text-[13px] text-[var(--muted)] hover:text-[var(--foreground)] transition-colors"
+                        className="min-h-11 min-w-11 pr-2 text-left text-[14px] text-[var(--muted)] hover:text-[var(--foreground)]"
                       >
                         Close
                       </button>
                       {!doorsOnly && (
                         <button
                           onClick={handleNext}
-                          className="px-5 py-2 rounded-full bg-[var(--accent)] text-white text-[13px] font-medium hover:opacity-90 transition-colors active:scale-95"
+                          className="h-11 px-6 rounded-full bg-[var(--accent)] text-white text-[14px] font-medium hover:opacity-90 transition-[opacity,transform] active:scale-95"
                         >
-                          Start Assembly
+                          Start building
                         </button>
                       )}
                     </div>
@@ -786,13 +794,13 @@ export default function ProjectClient({ project }: Props) {
                 {currentStepData && !isComplete && (
                   <>
                     <div className="flex items-center justify-between mb-1">
-                      <p className="text-[12px] text-[var(--muted)]">
+                      <p className="text-[14px] text-[var(--muted)]">
                         Step {stepIndex + 1} of {state.totalSteps}
                       </p>
                       {/* Up here, clear of Next: a stray tap mustn't lose the card */}
                       <button
                         onClick={handleClose}
-                        className="text-[12px] text-[var(--muted)] hover:text-[var(--foreground)] transition-colors"
+                        className="min-h-11 -my-2 pl-2 text-[14px] text-[var(--muted)] hover:text-[var(--foreground)]"
                       >
                         Hide guide
                       </button>
@@ -803,7 +811,7 @@ export default function ProjectClient({ project }: Props) {
                         Get a second pair of hands for anything large.
                       </StepCallout>
                     )}
-                    <TermAwareText className="text-[15px] text-[var(--foreground)] font-medium leading-relaxed mb-2 block">
+                    <TermAwareText className="text-[16px] text-[var(--foreground)] font-medium leading-normal mb-2 block">
                       {currentStepData.copy}
                     </TermAwareText>
                     {laysDown && (
@@ -833,7 +841,7 @@ export default function ProjectClient({ project }: Props) {
 
                     {/* Fittings reference */}
                     {currentStepData.usesFittings && hasFittings && currentStepFittings.length === 0 && (
-                      <p className="text-[11px] text-[var(--muted)] mb-2 flex items-center gap-1.5">
+                      <p className="text-[14px] text-[var(--muted)] mb-2 flex items-center gap-2">
                         <svg className="w-3 h-3 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                           <path strokeLinecap="round" strokeLinejoin="round" d="M11.42 15.17l-5.384-3.08A1.615 1.615 0 015 10.683V6.748a1.615 1.615 0 011.036-1.506l5.384-3.08a1.615 1.615 0 011.16 0l5.384 3.08A1.615 1.615 0 0119 6.748v3.935a1.615 1.615 0 01-1.036 1.506l-5.384 3.08a1.615 1.615 0 01-1.16 0z" />
                         </svg>
@@ -867,18 +875,18 @@ export default function ProjectClient({ project }: Props) {
                       </div>
                     )}
 
-                    <div className="flex items-center justify-between mt-3">
+                    <div className="mt-3 sticky bottom-0 -mx-5 -mb-4 px-5 pt-2 pb-4 bg-[var(--card-bg)] border-t border-[var(--sidebar-border)] flex items-center justify-between">
                       <button
                         onClick={handleBack}
                         disabled={state.isAnimating}
-                        className="text-[13px] text-[var(--muted)] hover:text-[var(--foreground)] transition-colors disabled:opacity-30"
+                        className="min-h-11 min-w-11 pr-4 text-left text-[14px] text-[var(--muted)] hover:text-[var(--foreground)] disabled:opacity-30"
                       >
                         Back
                       </button>
                       <button
                         onClick={handleNext}
                         disabled={state.isAnimating}
-                        className="px-5 py-2 rounded-full bg-[var(--accent)] text-white text-[13px] font-medium hover:opacity-90 transition-colors active:scale-95 disabled:opacity-50"
+                        className="h-11 px-8 rounded-full bg-[var(--accent)] text-white text-[14px] font-medium hover:opacity-90 transition-[opacity,transform] active:scale-95 disabled:opacity-50"
                       >
                         {stepIndex + 1 >= state.totalSteps
                           ? "Finish"
@@ -892,20 +900,20 @@ export default function ProjectClient({ project }: Props) {
                 {isComplete && (
                   <>
                     <div className="flex items-center gap-2 mb-2">
-                      <div className="w-6 h-6 rounded-full bg-emerald-500 flex items-center justify-center flex-shrink-0 shadow-[0_0_12px_rgba(16,185,129,0.4)]">
+                      <div className="w-6 h-6 rounded-full bg-emerald-600 flex items-center justify-center flex-shrink-0">
                         <svg className="w-3.5 h-3.5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={3}>
                           <path strokeLinecap="round" strokeLinejoin="round" d="M4.5 12.75l6 6 9-13.5" />
                         </svg>
                       </div>
-                      <h3 className="text-[17px] font-semibold text-[var(--foreground)]">
-                        Assembly Complete
+                      <h3 className="text-[18px] font-semibold text-[var(--foreground)]">
+                        Assembly complete
                       </h3>
                     </div>
 
-                    <p className="text-[11px] font-semibold text-[var(--muted)] uppercase tracking-wider mb-1.5">
+                    <p className="text-[12px] font-semibold text-[var(--muted)] uppercase tracking-wider mb-1.5">
                       Before placing in position
                     </p>
-                    <ul className="space-y-1.5 mb-4">
+                    <ul className="mb-4">
                       {(() => {
                         const groups = new Set(state.detectedGroups ?? []);
                         const fittingIds = new Set(
@@ -940,26 +948,25 @@ export default function ProjectClient({ project }: Props) {
                           items.push("Legs adjusted so the cabinet stands level");
                         }
                         return items;
-                      })().map((item, i) => (
-                        <li key={i} className="flex items-start gap-2 text-[13px] text-[var(--foreground)]">
-                          <span className="w-4 h-4 rounded border border-[var(--muted)]/30 flex-shrink-0 mt-0.5" />
-                          {item}
+                      })().map((item) => (
+                        <li key={item}>
+                          <FinalCheck label={item} />
                         </li>
                       ))}
                     </ul>
 
-                    <div className="flex items-center justify-between">
+                    <div className="sticky bottom-0 -mx-5 -mb-4 px-5 pt-2 pb-4 bg-[var(--card-bg)] border-t border-[var(--sidebar-border)] flex items-center justify-between">
                       <button
                         onClick={handleClose}
-                        className="text-[13px] text-[var(--muted)] hover:text-[var(--foreground)] transition-colors"
+                        className="min-h-11 min-w-11 pr-2 text-left text-[14px] text-[var(--muted)] hover:text-[var(--foreground)]"
                       >
                         Close
                       </button>
                       <button
                         onClick={handleRestart}
-                        className="px-5 py-2 rounded-full bg-[var(--accent)] text-white text-[13px] font-medium hover:opacity-90 transition-colors active:scale-95"
+                        className="h-11 px-6 rounded-full bg-[var(--accent)] text-white text-[14px] font-medium hover:opacity-90 transition-[opacity,transform] active:scale-95"
                       >
-                        Restart Guide
+                        Restart guide
                       </button>
                     </div>
                   </>
@@ -994,14 +1001,14 @@ function DoorsOnlyCard() {
   ];
   return (
     <div className="mb-4 space-y-2">
-      <p className="text-[13px] text-[var(--muted)] leading-snug">
+      <p className="text-[14px] text-[var(--muted)] leading-snug">
         These doors fit a cabinet you already have, so there&apos;s nothing to build. The fittings
         list has the hinges and screws.
       </p>
       <ol className="space-y-1.5">
         {steps.map((s, i) => (
-          <li key={i} className="flex gap-2 text-[13px] leading-snug text-[var(--foreground)]">
-            <span className="flex-shrink-0 w-5 h-5 rounded-full bg-[var(--accent)]/10 text-[var(--accent)] text-[11px] font-semibold flex items-center justify-center">
+          <li key={i} className="flex gap-2 text-[14px] leading-snug text-[var(--foreground)]">
+            <span className="flex-shrink-0 w-5 h-5 rounded-full bg-[var(--accent)]/10 text-[var(--accent)] text-[12px] font-semibold flex items-center justify-center">
               {i + 1}
             </span>
             <span>{s}</span>
@@ -1015,16 +1022,16 @@ function DoorsOnlyCard() {
 function DrawerSubSteps() {
   return (
     <div className="mb-2">
-      <p className="text-[11px] font-semibold text-[var(--muted)] uppercase tracking-wider mb-1">
+      <p className="text-[12px] font-semibold text-[var(--muted)] uppercase tracking-wider mb-1">
         Sub-steps
       </p>
       <ol className="space-y-0.5">
         {DRAWER_SUBSTEPS.map((label, i) => (
           <li
             key={i}
-            className="flex items-center gap-2 text-[12px] text-[var(--muted)]"
+            className="flex items-center gap-2 text-[14px] text-[var(--muted)]"
           >
-            <span className="w-4 text-right text-[10px] tabular-nums flex-shrink-0 opacity-50">
+            <span className="w-4 text-right text-[12px] tabular-nums flex-shrink-0 opacity-50">
               {i + 1}.
             </span>
             {label}
@@ -1039,8 +1046,8 @@ function DrawerSubSteps() {
 function StepCallout({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <div className="mb-2 rounded-lg border-l-2 border-amber-500 bg-amber-500/10 px-3 py-2">
-      <p className="text-[12px] font-semibold text-[var(--foreground)]">{title}</p>
-      <p className="mt-0.5 text-[12px] leading-snug text-[var(--muted)]">{children}</p>
+      <p className="text-[14px] font-semibold text-[var(--foreground)]">{title}</p>
+      <p className="mt-1 text-[14px] leading-normal text-[var(--muted)]">{children}</p>
     </div>
   );
 }
@@ -1071,7 +1078,7 @@ function StepFittingsList({
         onClick={onToggle}
         aria-expanded={open}
         aria-controls="step-fittings-list"
-        className="flex items-center gap-1.5 w-full py-1 text-[12px] text-[var(--muted)] hover:text-[var(--foreground)] transition-colors"
+        className="flex items-center gap-2 w-full min-h-11 text-[14px] text-[var(--muted)] hover:text-[var(--foreground)]"
       >
         <svg
           className={`w-3 h-3 flex-shrink-0 transition-transform duration-200 ${open ? "rotate-90" : ""}`}
@@ -1087,7 +1094,7 @@ function StepFittingsList({
         </span>
       </button>
       {open && (
-      <ul id="step-fittings-list" className="-mx-1.5">
+      <ul id="step-fittings-list" className="-mx-2">
         {fittings.map((f) => {
           const selected = f.id === selectedId;
           return (
@@ -1097,7 +1104,7 @@ function StepFittingsList({
                 disabled={disabled}
                 aria-pressed={selected}
                 title="Show on the model"
-                className={`flex items-baseline gap-2 w-full min-h-[28px] px-1.5 py-1 rounded-lg text-left text-[12px] transition-colors disabled:opacity-50 ${
+                className={`flex items-baseline gap-2 w-full min-h-11 px-2 py-2 rounded-lg text-left text-[14px] disabled:opacity-50 ${
                   selected ? "bg-amber-500/15" : "hover:bg-[var(--muted)]/10"
                 }`}
               >
@@ -1145,7 +1152,7 @@ function StepPartsList({
         onClick={onToggle}
         aria-expanded={open}
         aria-controls="step-parts-list"
-        className="flex items-center gap-1.5 w-full py-1.5 text-[12px] text-[var(--muted)] hover:text-[var(--foreground)] transition-colors"
+        className="flex items-center gap-2 w-full min-h-11 text-[14px] text-[var(--muted)] hover:text-[var(--foreground)]"
       >
         <svg
           className={`w-3 h-3 flex-shrink-0 transition-transform duration-200 ${open ? "rotate-90" : ""}`}
@@ -1160,7 +1167,7 @@ function StepPartsList({
           {total === 1 ? "1 panel" : `${total} panels`} for this step
         </span>
         {open && (
-          <span className="ml-auto text-[10px] tabular-nums opacity-70">
+          <span className="ml-auto text-[12px] tabular-nums opacity-70">
             W × H × T mm
           </span>
         )}
@@ -1168,7 +1175,7 @@ function StepPartsList({
       {open && (
         <ul
           id="step-parts-list"
-          className="max-h-36 overflow-y-auto -mx-1.5 pb-1"
+          className="max-h-44 overflow-y-auto -mx-2 pb-1"
         >
           {parts.map((p) => {
             const selected = p.id === selectedId;
@@ -1179,26 +1186,26 @@ function StepPartsList({
                   disabled={disabled}
                   aria-pressed={selected}
                   title="Show on the model"
-                  className={`flex items-center gap-2 w-full min-h-[32px] px-1.5 rounded-lg text-left transition-colors disabled:opacity-50 ${
+                  className={`flex items-center gap-2 w-full min-h-11 px-2 rounded-lg text-left disabled:opacity-50 ${
                     selected
                       ? "bg-[var(--accent)]/10"
                       : "hover:bg-[var(--muted)]/10"
                   }`}
                 >
                   <span
-                    className={`flex-1 min-w-0 truncate text-[12px] font-medium ${
+                    className={`flex-1 min-w-0 truncate text-[14px] font-medium ${
                       selected ? "text-[var(--accent)]" : "text-[var(--foreground)]"
                     }`}
                   >
                     {p.label}
                   </span>
                   {p.quantity > 1 && (
-                    <span className="flex-shrink-0 text-[11px] font-medium tabular-nums text-[var(--muted)]">
+                    <span className="flex-shrink-0 text-[12px] font-medium tabular-nums text-[var(--muted)]">
                       ×{p.quantity}
                     </span>
                   )}
                   {p.width > 0 && (
-                    <span className="flex-shrink-0 text-[11px] tabular-nums text-[var(--muted)]">
+                    <span className="flex-shrink-0 text-[12px] tabular-nums text-[var(--muted)]">
                       {p.width} × {p.height} × {p.thickness}
                     </span>
                   )}
@@ -1219,7 +1226,8 @@ function HelperAccordion({ helper }: { helper: StepHelper }) {
     <div className="border-t border-[var(--sidebar-border)]/30">
       <button
         onClick={() => setOpen((o) => !o)}
-        className="flex items-center gap-1.5 w-full py-1.5 text-[12px] text-[var(--muted)] hover:text-[var(--foreground)] transition-colors"
+        aria-expanded={open}
+        className="flex items-center gap-2 w-full min-h-11 text-[14px] text-[var(--muted)] hover:text-[var(--foreground)]"
       >
         <svg
           className={`w-3 h-3 flex-shrink-0 transition-transform duration-200 ${open ? "rotate-90" : ""}`}
@@ -1237,7 +1245,7 @@ function HelperAccordion({ helper }: { helper: StepHelper }) {
         <span className="font-medium">{helper.title}</span>
       </button>
       {open && (
-        <TermAwareText className="text-[12px] text-[var(--muted)] leading-relaxed pl-[18px] pb-2 block">
+        <TermAwareText className="text-[14px] text-[var(--muted)] leading-normal pl-5 pb-3 block">
           {helper.content}
         </TermAwareText>
       )}
@@ -1245,23 +1253,44 @@ function HelperAccordion({ helper }: { helper: StepHelper }) {
   );
 }
 
-function DifficultyBadge({
+function DifficultyLabel({
   level,
 }: {
   level: "Easy" | "Moderate" | "Advanced";
 }) {
   const colors: Record<string, string> = {
-    Easy: "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400",
-    Moderate: "bg-amber-500/10 text-amber-600 dark:text-amber-400",
-    Advanced: "bg-red-500/10 text-red-600 dark:text-red-400",
+    Easy: "text-emerald-700 dark:text-emerald-400",
+    Moderate: "text-amber-700 dark:text-amber-400",
+    Advanced: "text-red-700 dark:text-red-400",
   };
+  return <span className={`font-medium ${colors[level]}`}>{level.toLowerCase()} build</span>;
+}
 
+/** One of the final checks, ticked off by the customer as they go */
+function FinalCheck({ label }: { label: string }) {
+  const [done, setDone] = useState(false);
   return (
-    <span
-      className={`inline-flex items-center rounded-md px-1.5 py-0.5 text-[11px] font-medium ${colors[level]}`}
+    <button
+      type="button"
+      role="checkbox"
+      aria-checked={done}
+      onClick={() => setDone((d) => !d)}
+      className="flex items-start gap-3 w-full min-h-11 py-2 text-left text-[14px] text-[var(--foreground)]"
     >
-      {level}
-    </span>
+      <span
+        className={`mt-0.5 flex-shrink-0 w-5 h-5 rounded border flex items-center justify-center ${
+          done ? "bg-[var(--accent)] border-[var(--accent)]" : "border-[var(--muted)]"
+        }`}
+        aria-hidden="true"
+      >
+        {done && (
+          <svg className="w-3.5 h-3.5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={3}>
+            <path strokeLinecap="round" strokeLinejoin="round" d="M4.5 12.75l6 6 9-13.5" />
+          </svg>
+        )}
+      </span>
+      <span className={done ? "text-[var(--muted)]" : ""}>{label}</span>
+    </button>
   );
 }
 
@@ -1269,7 +1298,7 @@ function DifficultyBadge({
 function PrepTips() {
   return (
     <details className="group border-t border-[var(--sidebar-border)]">
-      <summary className="flex items-center gap-2 px-6 py-3.5 cursor-pointer list-none text-[13px] font-medium text-[var(--foreground)] hover:bg-[var(--muted)]/5 transition-colors">
+      <summary className="flex items-center gap-2 px-6 py-3.5 cursor-pointer list-none text-[14px] font-medium text-[var(--foreground)] hover:bg-[var(--muted)]/5">
         <svg className="w-3.5 h-3.5 flex-shrink-0 text-[var(--muted)] transition-transform duration-200 group-open:rotate-90" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
           <path strokeLinecap="round" strokeLinejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" />
         </svg>
@@ -1288,7 +1317,7 @@ function PrepTips() {
                       <h4 className="text-[14px] font-semibold text-[var(--foreground)] mb-0.5">
                         Prepare your space
                       </h4>
-                      <p className="text-[13px] text-[var(--muted)] leading-relaxed">
+                      <p className="text-[14px] text-[var(--muted)] leading-normal">
                         Clear a flat, clean area large enough to lay out all
                         your panels. A soft surface such as cardboard or a
                         blanket will protect panel faces from scratches.
@@ -1307,7 +1336,7 @@ function PrepTips() {
                       <h4 className="text-[14px] font-semibold text-[var(--foreground)] mb-0.5">
                         Unpack and organise panels
                       </h4>
-                      <p className="text-[13px] text-[var(--muted)] leading-relaxed">
+                      <p className="text-[14px] text-[var(--muted)] leading-normal">
                         Lay out all panels for the cabinet you are about to
                         build. Familiarise yourself with each piece — the
                         printed labels on the edges will match the part names
@@ -1330,7 +1359,7 @@ function PrepTips() {
                       <h4 className="text-[14px] font-semibold text-[var(--foreground)] mb-0.5">
                         Sort your fittings
                       </h4>
-                      <p className="text-[13px] text-[var(--muted)] leading-relaxed">
+                      <p className="text-[14px] text-[var(--muted)] leading-normal">
                         Open all fitting bags and group them by type — cams,
                         screws, hinges, brackets, etc. Check the{" "}
                         <strong>Included Fittings</strong> list in the sidebar
@@ -1350,7 +1379,7 @@ function PrepTips() {
                       <h4 className="text-[14px] font-semibold text-[var(--foreground)] mb-0.5">
                         Pre-insert cams, cam pins and hinge plates
                       </h4>
-                      <p className="text-[13px] text-[var(--muted)] leading-relaxed">
+                      <p className="text-[14px] text-[var(--muted)] leading-normal">
                         Before starting assembly, push all <strong>Rafix cam
                         pins</strong> into their pre-drilled holes, press the{" "}
                         <strong>Rafix cams</strong> into their housings (do not
@@ -1372,7 +1401,7 @@ function PrepTips() {
                       <h4 className="text-[14px] font-semibold text-[var(--foreground)] mb-0.5">
                         Tools you will need
                       </h4>
-                      <p className="text-[13px] text-[var(--muted)] leading-relaxed">
+                      <p className="text-[14px] text-[var(--muted)] leading-normal">
                         A Pozidriv screwdriver (PZ2), a soft mallet or rubber
                         hammer, and a measuring tape. A cordless drill will
                         speed things up but is not essential.
@@ -1433,9 +1462,18 @@ function CabinetPicker({
 
   if (ready.length === 0) {
     return (
-      <p className="text-[13px] text-[var(--muted)]">
-        Your cabinets are still being prepared — please check back soon.
-      </p>
+      <div>
+        <p className="text-[14px] text-[var(--muted)]">
+          Your cabinets&apos; steps are still being prepared. Check back soon, or ask us if you
+          need them sooner.
+        </p>
+        <a
+          href="https://www.thecabinetshop.co.uk/contact"
+          className="mt-3 inline-flex items-center h-11 px-6 rounded-full bg-[var(--accent)] text-white text-[14px] font-medium hover:opacity-90"
+        >
+          Contact us
+        </a>
+      </div>
     );
   }
 
@@ -1448,7 +1486,7 @@ function CabinetPicker({
           <li key={c.cabinetId}>
             <Link
               href={`?cabinet=${encodeURIComponent(c.cabinetId)}`}
-              className="flex items-center gap-3 min-h-[52px] px-4 py-2.5 rounded-xl border border-[var(--sidebar-border)] hover:border-[var(--accent)]/50 hover:bg-[var(--accent)]/5 active:scale-[0.99] transition-all"
+              className="flex items-center gap-3 min-h-[52px] px-4 py-2.5 rounded-xl border border-[var(--sidebar-border)] hover:border-[var(--accent)]/50 hover:bg-[var(--accent)]/5 active:scale-[0.99] transition-[opacity,transform]"
             >
               <span className="flex-1 min-w-0">
                 <span className="block text-[14px] font-medium text-[var(--foreground)] truncate">
