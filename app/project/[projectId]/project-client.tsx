@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useRef, useState, useCallback, useMemo, useSyncExternalStore } from "react";
-import { useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { cabinetDisplayName, type Project, type CabinetInstance } from "@/lib/projects";
 import {
@@ -17,6 +17,8 @@ import { useTheme } from "@/lib/theme-context";
 import { TermAwareText } from "./term-aware-text";
 import { HOW_TOS, howTosForStep, openHowTo, type HowTo, type HowToId } from "@/lib/howTos";
 import { HowToHost } from "@/app/assembly/how-to-host";
+import { findScannedPanel, numbersFor, partNumberText, samePart, type CabinetLabels } from "@/lib/panelLabels";
+import { LabelScanner, type ScanOutcome } from "./label-scanner";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
@@ -32,6 +34,7 @@ const MAX_INSET_SHARE = 0.6;
 
 export default function ProjectClient({ project }: Props) {
   const searchParams = useSearchParams();
+  const router = useRouter();
   const { theme } = useTheme();
   const containerRef = useRef<HTMLDivElement>(null);
   const mainRef = useRef<HTMLDivElement>(null);
@@ -74,9 +77,22 @@ export default function ProjectClient({ project }: Props) {
   // Where a touch started on the card, to tell a swipe from a tap
   const swipeRef = useRef<{ x: number; y: number } | null>(null);
 
+  // Label scanner, and the panel it last found
+  const [scanOpen, setScanOpen] = useState(false);
+  const [scanResult, setScanResult] = useState<{
+    cabinetId: string;
+    cabinetLabel: string;
+    name: string;
+    number: number;
+    length: number;
+    width: number;
+  } | null>(null);
+
   // Tapped-part info chip (read-only; does not change step highlights).
   const [tappedPart, setTappedPart] = useState<{
     name: string;
+    /** Its label number(s), when the export had them */
+    numbers: number[];
     width: number;
     height: number;
     depth: number;
@@ -245,6 +261,7 @@ export default function ProjectClient({ project }: Props) {
           if (described) {
             setTappedPart({
               name: described.label,
+              numbers: numbersFor(cabinet.panelLabels, described.label),
               width: described.width,
               height: described.height,
               depth: described.thickness,
@@ -270,7 +287,7 @@ export default function ProjectClient({ project }: Props) {
           } catch {
             // Bounding box may fail on degenerate meshes.
           }
-          setTappedPart({ name, width, height, depth });
+          setTappedPart({ name, numbers: numbersFor(cabinet.panelLabels, name), width, height, depth });
         }
       );
 
@@ -515,11 +532,65 @@ export default function ProjectClient({ project }: Props) {
     }
   }
 
+  // Label numbers and the scanner, for exports that carry them
+  const labelledCabinets = useMemo(() => project.cabinets.filter((c) => c.panelLabels && c.modelFileUrl), [project.cabinets]);
+  const canScan = labelledCabinets.length > 0;
+
+  /** Find a scanned label's panel; open its cabinet if it's another */
+  const resolveScan = useCallback(
+    (cabinetCode: string | null, number: number): ScanOutcome => {
+      const found = findScannedPanel(labelledCabinets, cabinetCode, number);
+      if (!found.ok) return found;
+      const { cabinet, labels, part } = found;
+      setScanResult({
+        cabinetId: cabinet.cabinetId,
+        cabinetLabel: labels.cabinet,
+        name: part.name,
+        number,
+        length: part.length,
+        width: part.width,
+      });
+      setScanOpen(false);
+      setTappedPart(null);
+      if (cabinet.cabinetId !== activeCabinet?.cabinetId) {
+        router.push(`?cabinet=${encodeURIComponent(cabinet.cabinetId)}`);
+      }
+      return { ok: true };
+    },
+    [labelledCabinets, activeCabinet?.cabinetId, router]
+  );
+
+  // Which step uses the scanned panel, once its cabinet's guide is loaded
+  const scanFound = useMemo(() => {
+    if (!scanResult || activeCabinetId !== scanResult.cabinetId || state.totalSteps === 0) return null;
+    const steps = state.stepParts ?? [];
+    for (let k = 0; k < steps.length; k++) {
+      const part = steps[k]?.find((p) => samePart(p.label, scanResult.name));
+      if (part) return { step: k, partId: part.id };
+    }
+    return { step: -1, partId: null };
+  }, [scanResult, activeCabinetId, state.totalSteps, state.stepParts]);
+
+  /** Take the guide to the scanned panel's step, with the panel lit up */
+  function showScannedPanel() {
+    if (!scanFound || scanFound.step < 0 || !scanFound.partId) return;
+    const controller = controllerRef.current;
+    if (!controller) return;
+    if (scanFound.step !== stepIndex) controller.jumpToStep(scanFound.step);
+    controller.highlightStepPart(scanFound.step, scanFound.partId);
+    setSelectedPart({ step: scanFound.step, id: scanFound.partId });
+    setResumeStep(null);
+    setWizardOpen(true);
+    setSheetOpen(true);
+    setPartsOpen(true);
+    setScanResult(null);
+  }
+
   // First visit: how to move the model, until they touch it (or 10 s)
   const hintSeen = useSyncExternalStore(subscribeToStorage, readHintSeen, () => true);
   const [hintDismissed, setHintDismissed] = useState(false);
   const hintShown =
-    !hintSeen && !hintDismissed && hasCabinet && !loading && !loadError && !tappedPart && !resumeOffered;
+    !hintSeen && !hintDismissed && hasCabinet && !loading && !loadError && !tappedPart && !resumeOffered && !scanResult;
   const dismissHint = useCallback(() => {
     setHintDismissed(true);
     try {
@@ -593,8 +664,24 @@ export default function ProjectClient({ project }: Props) {
             </div>
           </div>
 
+          <div className="pointer-events-auto flex items-center gap-2">
+          {canScan && !loading && (
+            <button
+              onClick={() => {
+                setScanResult(null);
+                setScanOpen(true);
+              }}
+              aria-label="Scan a panel label"
+              data-tip="Scan a panel label"
+              className="tip tip-left w-11 h-11 rounded-xl bg-[var(--card-bg)] border border-[var(--sidebar-border)] text-[var(--foreground)] shadow-[0_1px_8px_rgba(0,0,0,0.06)] flex items-center justify-center hover:opacity-90 active:scale-95 transition-[opacity,transform]"
+            >
+              <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.75} aria-hidden="true">
+                <path strokeLinecap="round" strokeLinejoin="round" d="M4 8V6a2 2 0 012-2h2M16 4h2a2 2 0 012 2v2M20 16v2a2 2 0 01-2 2h-2M8 20H6a2 2 0 01-2-2v-2M7 9v6M10 9v6M13 9v6M17 9v6" />
+              </svg>
+            </button>
+          )}
           {!wizardOpen && !loading && !loadError && hasCabinet && (
-            <div className="pointer-events-auto">
+            <div>
               <button
                 onClick={handleReopen}
                 className="flex items-center gap-1.5 h-11 px-4 rounded-xl bg-[var(--card-bg)] border border-[var(--sidebar-border)] text-[var(--foreground)] shadow-[0_1px_8px_rgba(0,0,0,0.06)] hover:opacity-90 transition-[opacity,transform] active:scale-95 text-[14px] font-medium"
@@ -603,6 +690,7 @@ export default function ProjectClient({ project }: Props) {
               </button>
             </div>
           )}
+          </div>
         </div>
 
         {/* Welcome — no cabinet open yet. The cabinets come first, so nobody
@@ -714,7 +802,7 @@ export default function ProjectClient({ project }: Props) {
         {/* Tapped-part info chip — shows name + dimensions of the last tapped part.
             Sits below the top bar so it doesn't fight with the bottom wizard.
             Hidden while the resume banner is showing to avoid stacking. */}
-        {tappedPart && !loading && !loadError && hasCabinet && !resumeOffered && (
+        {tappedPart && !loading && !loadError && hasCabinet && !resumeOffered && !scanResult && (
           <div
             className="absolute top-16 -translate-x-1/2 z-30 max-w-[calc(100%-2rem)] sm:max-w-md"
             style={{ left: `calc((100% - ${inset.right}px) / 2)` }}
@@ -724,13 +812,16 @@ export default function ProjectClient({ project }: Props) {
                 <p className="text-[14px] font-semibold text-[var(--foreground)] truncate">
                   {tappedPart.name}
                 </p>
-                {(tappedPart.width > 0 ||
-                  tappedPart.height > 0 ||
-                  tappedPart.depth > 0) && (
-                  <p className="text-[12px] text-[var(--muted)]">
-                    {tappedPart.width} × {tappedPart.height} × {tappedPart.depth} mm
-                  </p>
-                )}
+                <p className="text-[12px] text-[var(--muted)]">
+                  {[
+                    partNumberText(tappedPart.numbers),
+                    tappedPart.width > 0 || tappedPart.height > 0 || tappedPart.depth > 0
+                      ? `${tappedPart.width} × ${tappedPart.height} × ${tappedPart.depth} mm`
+                      : null,
+                  ]
+                    .filter(Boolean)
+                    .join(" · ")}
+                </p>
               </div>
               <button
                 onClick={() => setTappedPart(null)}
@@ -742,6 +833,65 @@ export default function ProjectClient({ project }: Props) {
                   <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
                 </svg>
               </button>
+            </div>
+          </div>
+        )}
+
+        {/* The panel a scanned label belongs to, and where it goes */}
+        {scanResult && scanFound && !loading && !loadError && (
+          <div
+            className="absolute top-16 -translate-x-1/2 z-40 w-[calc(100%-2rem)] sm:w-[400px]"
+            style={{ left: `calc((100% - ${inset.right}px) / 2)` }}
+            role="status"
+          >
+            <div className="bg-[var(--card-bg)] rounded-2xl shadow-[0_8px_40px_rgba(0,0,0,0.06)] border border-[var(--sidebar-border)] p-4">
+              <div className="flex items-start gap-3">
+                <div className="flex-shrink-0 min-w-11 h-11 px-2 rounded-xl bg-[var(--accent)] text-white text-[16px] font-semibold tabular-nums flex items-center justify-center">
+                  {scanResult.number}
+                </div>
+                <div className="flex-1 min-w-0">
+                  <p className="text-[16px] font-medium text-[var(--foreground)] truncate">{scanResult.name}</p>
+                  <p className="text-[12px] text-[var(--muted)]">
+                    {scanResult.cabinetLabel} · part {scanResult.number} · {Math.round(scanResult.length)} × {Math.round(scanResult.width)} mm
+                  </p>
+                </div>
+                <button
+                  onClick={() => setScanResult(null)}
+                  aria-label="Close"
+                  data-tip="Close"
+                  className="tip tip-left flex-shrink-0 w-11 h-11 -mr-2 -mt-2 rounded-full hover:bg-[var(--muted)]/15 flex items-center justify-center text-[var(--muted)]"
+                >
+                  <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden="true">
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
+                  </svg>
+                </button>
+              </div>
+              <p className="mt-2 text-[14px] text-[var(--foreground)]">
+                {scanFound.step >= 0
+                  ? scanFound.step === stepIndex
+                    ? "It's used in this step."
+                    : `It's used in step ${scanFound.step + 1}.`
+                  : "It isn't in this cabinet's steps: check the fittings list or the plans."}
+              </p>
+              <div className="mt-3 flex items-center justify-between gap-2">
+                <button
+                  onClick={() => {
+                    setScanResult(null);
+                    setScanOpen(true);
+                  }}
+                  className="min-h-11 pr-2 text-[14px] text-[var(--muted)] hover:text-[var(--foreground)]"
+                >
+                  Scan another
+                </button>
+                {scanFound.step >= 0 && (
+                  <button
+                    onClick={showScannedPanel}
+                    className="h-11 px-6 rounded-full bg-[var(--accent)] text-white text-[14px] font-medium hover:opacity-90 active:scale-95 transition-[opacity,transform]"
+                  >
+                    {scanFound.step === stepIndex ? "Show it" : `Go to step ${scanFound.step + 1}`}
+                  </button>
+                )}
+              </div>
             </div>
           </div>
         )}
@@ -760,7 +910,7 @@ export default function ProjectClient({ project }: Props) {
         )}
 
         {/* Resume banner — appears at top after model loads if a saved step exists. */}
-        {resumeOffered && !loading && !loadError && hasCabinet && (
+        {resumeOffered && !loading && !loadError && hasCabinet && !scanResult && (
           <div
             className="absolute top-16 -translate-x-1/2 z-40 w-[calc(100%-2rem)] sm:w-auto sm:max-w-md"
             style={{ left: `calc((100% - ${inset.right}px) / 2)` }}
@@ -1026,6 +1176,7 @@ export default function ProjectClient({ project }: Props) {
                         {currentStepParts.length > 0 && (
                           <StepPartsList
                             parts={currentStepParts}
+                            labels={activeCabinet?.panelLabels}
                             open={partsOpen}
                             onToggle={() => setPartsOpen((o) => !o)}
                             selectedId={selectedPartId}
@@ -1147,6 +1298,9 @@ export default function ProjectClient({ project }: Props) {
       </div>
 
       <HowToHost />
+      {scanOpen && (
+        <LabelScanner needCabinet={labelledCabinets.length > 1} resolve={resolveScan} onClose={() => setScanOpen(false)} />
+      )}
     </div>
   );
 }
@@ -1369,6 +1523,7 @@ function StepFittingsList({
 
 function StepPartsList({
   parts,
+  labels,
   open,
   onToggle,
   selectedId,
@@ -1376,6 +1531,8 @@ function StepPartsList({
   disabled,
 }: {
   parts: StepPart[];
+  /** For each panel's label number, matching its label and the exploded diagrams */
+  labels?: CabinetLabels;
   open: boolean;
   onToggle: () => void;
   selectedId: string | null;
@@ -1429,6 +1586,14 @@ function StepPartsList({
                       : "hover:bg-[var(--muted)]/10"
                   }`}
                 >
+                  {labels && (
+                    <span
+                      className="flex-shrink-0 min-w-7 h-7 px-1 rounded-md border border-[var(--sidebar-border)] text-[12px] font-semibold tabular-nums text-[var(--foreground)] flex items-center justify-center"
+                      aria-label={partNumberText(numbersFor(labels, p.label)) ?? undefined}
+                    >
+                      {numbersFor(labels, p.label).join(", ") || "–"}
+                    </span>
+                  )}
                   <span
                     className={`flex-1 min-w-0 truncate text-[14px] font-medium ${
                       selected ? "text-[var(--accent)]" : "text-[var(--foreground)]"

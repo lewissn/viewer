@@ -183,6 +183,7 @@ export async function POST(req: NextRequest) {
         erpFittings: cab.prepared?.fittings,
         fittingLocations: cab.prepared?.fittingLocations,
         readiness: cab.prepared?.readiness,
+        ...(cab.prepared?.labels ? { panelLabels: cab.prepared.labels } : {}),
         ...(kept ? { guideOverrides: kept } : {}),
       });
     }
